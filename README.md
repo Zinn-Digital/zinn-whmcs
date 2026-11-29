@@ -12,7 +12,7 @@ A provisioning module so a WHMCS shop can sell Zinn® hosting without leaving WH
 | **Terminate**               | Schedules the site's deletion. The scheduled date is shown in the client area.                      |
 | **Usage update**            | Refreshes disk and bandwidth on every service, once a day.                                          |
 | **Log in to hosting panel** | Opens a one-time, single-use sign-in link straight into the client's panel.                         |
-| **Test connection**         | Makes a real call and reports what the platform said — not a "the field is filled in" check.        |
+| **Test connection**         | Says whether your programme can sell (and why not) and names every permission the key lacks.        |
 
 ## Install
 
@@ -53,7 +53,8 @@ A provisioning module so a WHMCS shop can sell Zinn® hosting without leaving WH
    and — unlike a refusal, which you read immediately — it surfaces only when a statement
    arrives, if at all.
 
-4. Press **Test Connection** on the server. It calls the API and reports the answer.
+4. Press **Test Connection** on the server. It calls the API and reports whether your programme
+   can sell (and why not) and every permission the key lacks.
 
 ### Before your first order: you need a plan with site allowance
 
@@ -101,17 +102,18 @@ permissions this module needs. They are the module's own list in
 > missing one. It also counts the call sites in the file, so an extractor that goes blind fails
 > loudly instead of quietly agreeing.
 >
-> ⛔ A key missing any of these still passes **Test Connection**, because that call reads your
-> programme and provisions nothing. What you get instead is a `403` on the one operation the
-> missing permission covers, months later, from a customer. **Grant the whole table.**
+> ⛔ **Test Connection names every permission in this table your key lacks** (P7-212: it reads
+> the key's own permissions from `GET /v1/api-keys/current` and compares them with
+> `api-permissions.json`). Before that it read only your programme, and a missing permission
+> surfaced as a `403` on a customer's order months later. **Grant the whole table.**
 >
 > ⚠️ `org.read` and `billing.view` were listed here until 2026-09-02 and no call in this module
 > needs either. They are removed rather than kept "just in case": this key can create and
 > destroy a client's hosting, and a row nothing uses is reach nobody audits.
 
 > ⛔ **`org.create` is not optional and this table omitted it until 2026-08-31.** A key
-> granted exactly the six permissions listed before passes **Test Connection** — that call
-> reads your programme and provisions nothing — and then answers `403` on the first order,
+> granted exactly the six permissions listed before passed **Test Connection** (which then read
+> only your programme) and answered `403` on the first order,
 > because the module has to create the client's Zinn® account before it can create their
 > site. Measured against the live API, not inferred (D17361).
 

@@ -511,7 +511,13 @@ function zinn_ServiceSingleSignOn(array $params): array
 }
 
 /**
- * "Test connection" on the server entry — a real call, not a field check.
+ * "Test connection" on the server entry — real calls, not a field check (P7-212).
+ *
+ * It asks two questions and answers both plainly: will an order work (the programme's
+ * `can_sell`, with the reason when it cannot), and does this API key hold every
+ * permission the module uses (its own permissions from `GET /v1/api-keys/current`,
+ * compared with `api-permissions.json` shipped beside this file). Reading only `status`
+ * said "connected" to a key that lacked `org.create`, and the first paid order failed.
  *
  * @param array<string,mixed> $params WHMCS module parameters.
  * @return array<string,mixed>
@@ -519,18 +525,96 @@ function zinn_ServiceSingleSignOn(array $params): array
 function zinn_TestConnection(array $params): array
 {
     try {
-        $program = Client::fromParams($params)->get('/v1/reseller/program', []);
-        $status = (string) ($program['status'] ?? '');
-        if ($status !== 'active') {
-            return [
-                'success' => false,
-                'error' => 'Connected, but your reseller programme is "' . $status . '" rather than active.',
-            ];
-        }
-        return ['success' => true, 'error' => ''];
+        $client = Client::fromParams($params);
+        $program = $client->get('/v1/reseller/program', []);
+        $key = $client->get('/v1/api-keys/current', []);
+        return zinn_connectionVerdict($program, $key, zinn_neededPermissions());
     } catch (Throwable $e) {
         return ['success' => false, 'error' => $e->getMessage()];
     }
+}
+
+/**
+ * The permissions this module uses, read from `api-permissions.json` (the ONE list, P7-206).
+ *
+ * @param string $file Path to the list; defaults to the copy shipped beside this file.
+ * @return list<string>|null Null when the list is missing or unreadable.
+ */
+function zinn_neededPermissions(string $file = ''): ?array
+{
+    $file = $file !== '' ? $file : __DIR__ . '/api-permissions.json';
+    if (!is_file($file)) {
+        return null;
+    }
+    $listing = json_decode((string) file_get_contents($file), true);
+    if (!is_array($listing) || !isset($listing['calls']) || !is_array($listing['calls'])) {
+        return null;
+    }
+    $needed = [];
+    foreach ($listing['calls'] as $call) {
+        foreach ((array) ($call['needs'] ?? []) as $permission) {
+            $needed[(string) $permission] = true;
+        }
+    }
+    $names = array_keys($needed);
+    sort($names);
+    return $names;
+}
+
+/**
+ * The connection test's answer, from what the platform said.
+ *
+ * @param array<string,mixed> $program `GET /v1/reseller/program`.
+ * @param array<string,mixed> $key     `GET /v1/api-keys/current`.
+ * @param list<string>|null   $needed  The module's permission list, or null if missing.
+ * @return array{success:bool,error:string}
+ */
+function zinn_connectionVerdict(array $program, array $key, ?array $needed): array
+{
+    $problems = [];
+    if (empty($program['can_sell'])) {
+        $problems[] = zinn_cannotSellReason($program);
+    }
+    if ($needed === null) {
+        $problems[] = 'The module\'s permission list (api-permissions.json) is missing from its folder,'
+            . ' so the key\'s permissions could not be checked. Re-upload the module.';
+    } else {
+        $missing = array_values(array_diff($needed, array_map('strval', (array) ($key['scopes'] ?? []))));
+        if ($missing !== []) {
+            $problems[] = 'This API key is missing ' . count($missing) . ' permission'
+                . (count($missing) === 1 ? '' : 's') . ' the module uses: ' . implode(', ', $missing)
+                . '. Create a key that has them in your Zinn dashboard (Settings, API keys).';
+        }
+    }
+    if ($problems === []) {
+        return ['success' => true, 'error' => ''];
+    }
+    return ['success' => false, 'error' => 'Connected, but orders will fail. ' . implode(' ', $problems)];
+}
+
+/**
+ * Why a programme cannot sell, in words the reseller can act on.
+ *
+ * @param array<string,mixed> $program `GET /v1/reseller/program`.
+ * @return string
+ */
+function zinn_cannotSellReason(array $program): string
+{
+    $status = (string) ($program['status'] ?? '');
+    $reason = (string) ($program['pending_reason'] ?? '');
+    $why = [
+        'email_unverified' => 'Confirm your e-mail address in your Zinn dashboard.',
+        'org_inactive' => 'Your Zinn account is not active.',
+        'not_top_level' => 'This key belongs to an account that sits under another reseller;'
+            . ' use a key from your own top-level account.',
+    ];
+    $text = 'Your reseller programme is "' . $status . '", so it cannot sell yet.';
+    if (isset($why[$reason])) {
+        $text .= ' ' . $why[$reason];
+    } elseif ($status === 'suspended') {
+        $text .= ' Contact Zinn support.';
+    }
+    return $text;
 }
 
 /**
