@@ -24,14 +24,14 @@ A provisioning module so a WHMCS shop can sell Zinn® hosting without leaving WH
    - **Password**: your Zinn® API key (see below)
 3. Create a product and set its **Module Settings** to that server. The fields are:
 
-   | Field                | Required | What it is                                                                                                                                                                                                                                                                                                               |
-   | -------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-   | **Product line**     | yes      | The Zinn® line you are selling — `mainstream`, `footprint_free`, `wordpress`, `linux`, `cloud`, `agency`, `app_hosting`, `ai_hosting`, `lms_hosting`, `managed_database`, `vector_hosting`, `zinn_compute`, `fleet_linux`, `fleet_enterprise`, `mail`, `reseller`. `GET /v1/reseller/lines` lists the ones **you** sell. |
-   | **Stack**            | yes      | What gets built: `wordpress` (the default), `woocommerce`, `php`, `static`, `node`, `one_click`, `headless_cms`, `nextcloud`, `owncloud`.                                                                                                                                                                                |
-   | **Application**      | no       | Only for `one_click` and `headless_cms` — the application key to install. Naming one on any other stack is refused, because that stack already decides what gets installed.                                                                                                                                              |
-   | **PHP version**      | no       | e.g. `8.3`. Leave empty for the line's default. A version the line does not offer is refused with the list of the ones it does.                                                                                                                                                                                          |
-   | **Plan code**        | **yes**  | The Zinn® plan this product sells. `GET /v1/reseller/prices` lists yours. **An order without it is refused rather than provisioned** — see the warning below.                                                                                                                                                            |
-   | **Billing interval** | no       | `monthly` (default) or `annual` — the interval _your_ wholesale line for this client is raised on. What you charge your own client, and how often, is set on the WHMCS product and is unaffected.                                                                                                                        |
+   | Field                | Required | What it is                                                                                                                                                                                                                                                                                                                                         |
+   | -------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | **Product line**     | yes      | The Zinn® line you are selling — `mainstream`, `footprint_free`, `wordpress`, `linux`, `cloud`, `agency`, `app_hosting`, `ai_hosting`, `lms_hosting`, `managed_database`, `vector_hosting`, `zinn_compute`, `fleet_linux`, `fleet_enterprise`, `mail`, `reseller`. `GET /v1/reseller/lines` lists the ones **you** sell.                           |
+   | **Stack**            | yes      | What gets built: `wordpress` (the default), `woocommerce`, `php`, `static`, `node`, `one_click`, `headless_cms`, `nextcloud`, `owncloud`.                                                                                                                                                                                                          |
+   | **Application**      | no       | Only for `one_click` and `headless_cms` — the application key to install. Naming one on any other stack is refused, because that stack already decides what gets installed.                                                                                                                                                                        |
+   | **PHP version**      | no       | e.g. `8.3`. Leave empty for the line's default. A version the line does not offer is refused with the list of the ones it does.                                                                                                                                                                                                                    |
+   | **Plan code**        | **yes**  | The Zinn® plan this product sells. `GET /v1/reseller/prices` lists yours. **An order without it is refused rather than provisioned** — see the warning below.                                                                                                                                                                                      |
+   | **Billing interval** | no       | `monthly` (default) or `annual` — the interval _your_ wholesale line for this client is raised on. An `annual` line appears once a year, on the monthly statement whose period holds the start of the client's year, and never on the other eleven. What you charge your own client, and how often, is set on the WHMCS product and is unaffected. |
 
    ⛔ **Stack is required by the platform, and leaving it unset is what "wordpress" is for.**
    `POST /v1/sites` refuses an order that names no stack — before 2026-08-31 this module sent
@@ -70,8 +70,9 @@ connection test is not evidence that an order will succeed.
 
 ## The API key
 
-Create it in your Zinn® dashboard under **API keys**, and give it only what this module
-needs:
+Create it in your Zinn® dashboard under **API keys**, and give it exactly the **ten**
+permissions this module needs. They are the module's own list in
+[`api-permissions.json`](api-permissions.json) (every call it makes and what each needs):
 
 | Permission              | Why                                                                              |
 | ----------------------- | -------------------------------------------------------------------------------- |
