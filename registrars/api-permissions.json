@@ -1,0 +1,25 @@
+{
+  "$comment": "The ONE list of what the WHMCS registrar module asks of its API key. engine/engine/api/tests/test_whmcs_registrar_module.py checks it against every '/v1/' literal in zinndomains.php (both directions) and against the permissions the real views enforce, resolved at test time. Add a call here in the same change that adds it to the code.",
+  "calls": [
+    {
+      "method": "GET",
+      "path": "/v1/domains",
+      "needs": ["sites.view"]
+    },
+    {
+      "method": "GET",
+      "path": "/v1/domains/{}/nameservers",
+      "needs": ["sites.view"]
+    },
+    {
+      "method": "PUT",
+      "path": "/v1/domains/{}/nameservers",
+      "needs": ["domains.dns.manage"]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/domains/{}/auth-code",
+      "needs": ["domains.dns.manage"]
+    }
+  ]
+}

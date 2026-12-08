@@ -164,3 +164,7 @@ a workaround to add here.
 ## Licence
 
 GPL-2.0-or-later. Author: Neil Lock — CEO, Zinn Digital® Ltd — <https://zinndigital.com>
+
+## Domain registrar module
+
+`registrars/zinndomains/` is a separate WHMCS registrar module for domains held with Zinn Digital®: nameservers, transfer code and status sync. See [`registrars/README.md`](registrars/README.md). Install it to `modules/registrars/zinndomains/`.
