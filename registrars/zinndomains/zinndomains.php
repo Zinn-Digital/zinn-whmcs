@@ -7,12 +7,10 @@
  *
  * ⛔⛔ THIS MODULE HAS NO PRIVILEGED PATH. Every call is a documented endpoint any reseller
  * can call with their own API key (`GET /v1/domains`, `/v1/domains/{id}/nameservers`,
- * `POST /v1/domains/{id}/auth-code`). Registering, transferring in and renewing are NOT
- * here on purpose: the platform sells those through a hosted payment page the customer
- * pays (`createPartnerDomainOrder`), and WHMCS expects the registrar to complete the
- * purchase silently. Faking success would give a client a domain nobody paid for, or the
- * reverse. Until the platform offers a reseller-paid wholesale path those three functions
- * return the plain error "Not available yet" and charge nothing.
+ * `POST /v1/domains/{id}/auth-code`, `POST /v1/reseller/domain-orders`). Register, transfer
+ * in and renew place a wholesale order paid from the reseller's Zinn credit only (never a
+ * card). Too little credit is a 402 shown to the reseller in WHMCS, nothing charged; a
+ * registrar refusal later HOLDS the order and alerts staff, nothing is auto-refunded.
  *
  * Installation: copy this directory to `modules/registrars/zinndomains/` and keep the
  * provisioning module in `modules/servers/zinn/` (this module shares its HTTP client).
@@ -212,31 +210,100 @@ function zinndomains_Sync(array $params, ?Client $client = null): array
 }
 
 /**
- * Register, transfer in and renew need a reseller-paid wholesale path the platform does
- * not have yet. They refuse clearly and take no money.
+ * The registrant block WHMCS holds for the domain, in the shape the platform validates.
+ *
+ * @param array<string,mixed> $params WHMCS module parameters.
+ * @return array<string,string|array<int,string>>
+ */
+function zinndomains_registrant(array $params): array
+{
+    return [
+        'first' => (string) ($params['firstname'] ?? ''),
+        'last' => (string) ($params['lastname'] ?? ''),
+        'org_name' => (string) ($params['companyname'] ?? ''),
+        'email' => (string) ($params['email'] ?? ''),
+        'phone' => (string) ($params['fullphonenumber'] ?? ($params['phonenumber'] ?? '')),
+        'street' => array_values(array_filter([
+            (string) ($params['address1'] ?? ''),
+            (string) ($params['address2'] ?? ''),
+        ])),
+        'city' => (string) ($params['city'] ?? ''),
+        'state' => (string) ($params['state'] ?? ''),
+        'postcode' => (string) ($params['postcode'] ?? ''),
+        'country' => (string) ($params['countrycode'] ?? ''),
+    ];
+}
+
+/**
+ * Place one wholesale domain order, paid from the reseller's Zinn CREDIT.
+ *
+ * ⛔ WHMCS may call this twice for one order (a cron re-run, a double click), so the
+ * Idempotency-Key is derived from the WHMCS domain id, the action and the term: the platform
+ * replays the first order and charges once. When credit is too low the platform answers 402
+ * `INSUFFICIENT_CREDIT` with the amount needed and available; no registrar is called, nothing
+ * is charged and the sentence below tells the reseller to top up.
  *
  * @param array<string,mixed> $params WHMCS module parameters.
  * @return array<string,mixed>
  */
-function zinndomains_RegisterDomain(array $params): array
+function zinndomains_order(array $params, string $kind, ?Client $client = null): array
 {
-    return ['error' => 'Not available yet'];
+    try {
+        $client = $client ?? zinndomains_client($params);
+        $body = [
+            'kind' => $kind,
+            'sld' => (string) ($params['sld'] ?? ''),
+            'tld' => ltrim((string) ($params['tld'] ?? ''), '.'),
+            'years' => max(1, (int) ($params['regperiod'] ?? 1)),
+        ];
+        if ($kind === 'transfer') {
+            $body['auth_code'] = (string) ($params['eppcode'] ?? '');
+        }
+        if ($kind !== 'renew') {
+            $body['registrant'] = zinndomains_registrant($params);
+        }
+        $key = 'whmcs-' . $kind . '-' . (string) ($params['domainid'] ?? $body['sld'] . '.' . $body['tld'])
+            . '-' . $body['years'] . '-' . (string) ($params['expirydate'] ?? '');
+        $client->post('/v1/reseller/domain-orders', $body, $key);
+        return [];
+    } catch (Throwable $e) {
+        if ($e->getCode() === 402) {
+            return ['error' => 'Your Zinn credit does not cover this order, so it was not placed '
+                . 'and nothing was charged. Top up your Zinn credit and try again. ' . $e->getMessage()];
+        }
+        return ['error' => $e->getMessage()];
+    }
 }
 
 /**
+ * Register a domain: charges the reseller's Zinn credit at wholesale.
+ *
  * @param array<string,mixed> $params WHMCS module parameters.
  * @return array<string,mixed>
  */
-function zinndomains_TransferDomain(array $params): array
+function zinndomains_RegisterDomain(array $params, ?Client $client = null): array
 {
-    return ['error' => 'Not available yet'];
+    return zinndomains_order($params, 'register', $client);
 }
 
 /**
+ * Transfer a domain in: charges the reseller's Zinn credit at wholesale.
+ *
  * @param array<string,mixed> $params WHMCS module parameters.
  * @return array<string,mixed>
  */
-function zinndomains_RenewDomain(array $params): array
+function zinndomains_TransferDomain(array $params, ?Client $client = null): array
 {
-    return ['error' => 'Not available yet'];
+    return zinndomains_order($params, 'transfer', $client);
+}
+
+/**
+ * Renew a domain: charges the reseller's Zinn credit at wholesale.
+ *
+ * @param array<string,mixed> $params WHMCS module parameters.
+ * @return array<string,mixed>
+ */
+function zinndomains_RenewDomain(array $params, ?Client $client = null): array
+{
+    return zinndomains_order($params, 'renew', $client);
 }

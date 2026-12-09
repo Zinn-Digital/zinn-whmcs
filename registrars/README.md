@@ -9,11 +9,7 @@ Manage the domains your WHMCS clients keep with Zinn Digital® from WHMCS.
 | `GetEPPCode`      | Fetches the transfer code once; never logged  | `POST /v1/domains/{id}/auth-code`                     |
 | `Sync`            | Status, expiry date and "transferred away"    | `GET /v1/domains`                                     |
 
-**Not included, on purpose:** register, transfer in and renew. The platform sells them through a
-hosted payment page the customer pays; WHMCS expects a registrar to finish the purchase
-silently. A module that returned success would hand a client a domain nobody paid for. They
-arrive when the platform offers a reseller-paid path. Until then those three functions return
-`Not available yet` and charge nothing.
+**Register, transfer in and renew** charge your Zinn CREDIT at your wholesale rate (`POST /v1/reseller/domain-orders`, needs `reseller.manage` on the API key). Credit is checked first: when it is too low the module returns a clean error (amount needed and available, top up your credit), no registrar is called and nothing is charged. A repeat of the same WHMCS order never charges twice. If the registrar refuses a name, the order is held, our team is alerted and you are told; nothing is refunded or cancelled automatically, and any refund is made by our team as Zinn credit, never to a card. Domains are otherwise not refundable.
 
 ## Install
 

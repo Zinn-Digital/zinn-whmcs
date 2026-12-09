@@ -20,6 +20,11 @@
       "method": "POST",
       "path": "/v1/domains/{}/auth-code",
       "needs": ["domains.dns.manage"]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/reseller/domain-orders",
+      "needs": ["reseller.manage"]
     }
   ]
 }
