@@ -7,6 +7,10 @@
 <div class="zinn-service">
 	{if $error}
 		<div class="alert alert-danger">{$error|escape}</div>
+	{elseif $noPackage}
+		{* P7-211 [A267]: no package means the client can do nothing yet. The sentence is
+		   the platform's own, already in the client's language (lib/NoPackageNotice.php). *}
+		<div class="alert alert-warning">{$noPackage|escape}</div>
 	{else}
 		<table class="table">
 			<tbody>

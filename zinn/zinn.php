@@ -44,6 +44,7 @@ if (!defined('WHMCS')) {
 const ZINN_STACKS = 'dotnet,headless_cms,nextcloud,node,one_click,owncloud,php,php_app,python,ruby,static,woocommerce,wordpress';
 
 require_once __DIR__ . '/lib/Client.php';
+require_once __DIR__ . '/lib/NoPackageNotice.php';
 
 use Illuminate\Database\Capsule\Manager as Capsule;
 use Zinn\WHMCS\Client;
@@ -109,21 +110,17 @@ function zinn_ConfigOptions(): array
             'Size' => '8',
             'Description' => 'Optional, e.g. 8.3. Leave empty for the product line default.',
         ],
-        'Plan code' => [
+        // ⚖️ P7-211 ([A206] [A241] [A267]): YOUR package, i.e. what the client may use. Hosting
+        // is inside your flat reseller fee, so it adds no wholesale hosting line and the old
+        // "Billing interval" option (configoption6) priced nothing: it is gone. This option
+        // stays in slot 5 so every existing product keeps its package.
+        'Package' => [
             'Type' => 'text',
             'Size' => '32',
-            'Description' => 'REQUIRED. The Zinn plan this product sells — GET /v1/reseller/prices '
-                . 'lists yours. An order without it is refused rather than provisioned: a site '
-                . 'created with no plan is one we never invoice you for, and neither end reports '
-                . 'it.',
-        ],
-        'Billing interval' => [
-            'Type' => 'dropdown',
-            'Options' => 'monthly,annual',
-            'Default' => 'monthly',
-            'Description' => 'The interval your wholesale line for this client is raised on. '
-                . 'This is between you and Zinn — what you charge your own client, and how '
-                . 'often, is set on this product in WHMCS and is not affected.',
+            'Description' => 'REQUIRED. The package this product gives the client: what they '
+                . 'may use (GET /v1/reseller/prices lists your packages). Hosting is in your '
+                . 'flat reseller fee, so a package adds no wholesale hosting line. An order '
+                . 'without a package is refused: a client with no package can create nothing.',
         ],
     ];
 }
@@ -464,7 +461,17 @@ function zinn_ClientArea(array $params): array
 {
     $site = zinn_storedSiteId($params);
     if ($site === '') {
-        return ['templatefile' => 'clientarea', 'vars' => ['status' => 'not provisioned']];
+        $vars = ['status' => 'not provisioned'];
+        if (trim((string) ($params['configoption5'] ?? '')) === '') {
+            // ⚖️ P7-211 [A267]: no package, so the client can do nothing. Say so in their
+            // language, in the platform's own words, instead of an error.
+            $language = (string) ($params['clientsdetails']['language'] ?? '');
+            if ($language === '') {
+                $language = (string) ($GLOBALS['CONFIG']['Language'] ?? '');
+            }
+            $vars['noPackage'] = \Zinn\WHMCS\NoPackageNotice::sentence($language);
+        }
+        return ['templatefile' => 'clientarea', 'vars' => $vars];
     }
     try {
         $row = Client::fromParams($params)->get('/v1/reseller/services/' . rawurlencode($site), []);
@@ -834,17 +841,17 @@ function zinn_clientPlan(Client $client, string $orgId, array $params): string
     $planCode = trim((string) ($params['configoption5'] ?? ''));
     if ($planCode === '') {
         throw new RuntimeException(
-            'This product has no Zinn plan code, so the order was not provisioned. Set '
-            . '"Plan code" on the product\'s Module Settings tab to one of the plans from '
-            . 'GET /v1/reseller/prices. Provisioning without it would create hosting that '
-            . 'carries no plan — you would not be invoiced for it and the client would get '
-            . 'no allowances.'
+            'This product has no Zinn package, so the order was not provisioned. Set '
+            . '"Package" on the product\'s Module Settings tab to one of the packages from '
+            . 'GET /v1/reseller/prices. A client with no package can create nothing: they '
+            . 'would see "your provider has not set up a plan for you yet".'
         );
     }
-    $interval = trim((string) ($params['configoption6'] ?? '')) ?: 'monthly';
+    // ⚖️ P7-211 [A241]: no interval. Hosting is in the reseller's flat fee; a stale
+    // configoption6 left on an old product is ignored, never sent.
     $plan = $client->post(
         '/v1/reseller/clients/' . rawurlencode($orgId) . '/plan',
-        ['plan_code' => $planCode, 'interval' => $interval],
+        ['plan_code' => $planCode],
         'whmcs-plan-' . $orgId . '-' . $planCode
     );
     $subscriptionId = trim((string) ($plan['subscription_id'] ?? ''));
