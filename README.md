@@ -153,6 +153,12 @@ WHMCS internals, and nothing to reapply after a WHMCS upgrade.
 | **Usage sync**                                    | A daily job writes disk and bandwidth back into WHMCS so overage billing works.                                                         |
 | **Import**                                        | `ListAccounts` pages to exhaustion, so an import cannot silently stop at the first page.                                                |
 
+**Site status in WHMCS (P7-232).** Every status the platform can report has a fixed meaning
+here, and an unknown one is never shown as Active. On **Import** a site that is being set up
+(or whose setup failed) comes in as Pending; one held by Zinn® (suspended, restricted or
+quarantined) as Suspended; one being deleted as Terminated. The **Service tab** says the same
+in plain words, and a status the module does not know reads "Unknown, see the Zinn® panel".
+
 ⛔ **Change Password exists only for WordPress, and that is deliberate.** Zinn® hosting has no
 single "service password" — a client reaches their panel by single sign-on, and a `php` or
 `static` site has no application account to change. WHMCS hides the box entirely when a

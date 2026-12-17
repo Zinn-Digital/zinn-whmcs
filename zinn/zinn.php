@@ -1267,7 +1267,7 @@ function zinn_AdminServicesTabFields(array $params): array
     }
     $fields = [
         'Zinn site id' => htmlspecialchars($site, ENT_QUOTES),
-        'Status' => htmlspecialchars((string) ($row['status'] ?? 'unknown'), ENT_QUOTES),
+        'Status' => htmlspecialchars(zinn_siteStatus($row['status'] ?? null)[1], ENT_QUOTES),
         'Plan' => htmlspecialchars((string) ($row['plan_name'] ?? 'none'), ENT_QUOTES),
         'Disk used' => zinn_humanBytes($row['disk_used_bytes'] ?? null),
         'Bandwidth used' => zinn_humanBytes($row['bandwidth_used_bytes'] ?? null),
@@ -1330,6 +1330,53 @@ function zinn_MetricProvider(array $params, ?Client $client = null): array
 }
 
 /**
+ * Every site status the platform can return (`SiteStatus` in openapi/openapi.yaml), as the
+ * word WHMCS's own Sync Accounts screen understands and the plain words an admin reads (P7-232).
+ *
+ * ⛔⛔ AN UNKNOWN STATUS IS NEVER "ACTIVE". Before this map, `ListAccounts` turned every value
+ * except `suspended` into `Active`, so a quarantined, failed or half-deleted site was imported
+ * as a healthy service. `integrations/tests/SiteStatusMapTest.php` reads the enum from the
+ * spec and fails when it gains a value this map does not name.
+ *
+ * `restricted` and `quarantined` are holds our abuse desk places; like a Zinn suspension they
+ * are not releasable from WHMCS, so they import as Suspended.
+ *
+ * @return array<string,array{0:string,1:string}> status => [WHMCS status, plain words]
+ */
+function zinn_siteStatusMap(): array
+{
+    return [
+        'pending' => ['Pending', 'Being set up'],
+        'provisioning' => ['Pending', 'Being set up'],
+        'active' => ['Active', 'Active'],
+        'restricted' => ['Suspended', 'Restricted by Zinn: still online, but mail, cron and changes'
+            . ' are off while it is cleaned (contact support)'],
+        'suspended' => ['Suspended', 'Suspended'],
+        'quarantined' => ['Suspended', 'Offline: held by Zinn after a security finding (contact support)'],
+        'failed' => ['Pending', 'Setup failed (contact support)'],
+        'deleting' => ['Terminated', 'Being deleted'],
+        'deleted' => ['Terminated', 'Deleted'],
+    ];
+}
+
+/**
+ * One site status as [WHMCS status, plain words]; an unknown one is Pending and says so.
+ *
+ * @param mixed $status The `status` field of a service row.
+ * @return array{0:string,1:string}
+ */
+function zinn_siteStatus($status): array
+{
+    $status = is_string($status) ? $status : '';
+    $map = zinn_siteStatusMap();
+    if (isset($map[$status])) {
+        return $map[$status];
+    }
+    $shown = $status === '' ? 'Unknown' : 'Unknown ("' . $status . '")';
+    return ['Pending', $shown . ', see the Zinn® panel'];
+}
+
+/**
  * Every service this reseller has, so WHMCS can import services it does not know about.
  *
  * ⛔⛔ PAGINATED TO EXHAUSTION. The list endpoint is cursored, and reading only the first
@@ -1356,7 +1403,7 @@ function zinn_ListAccounts(array $params, ?Client $client = null): array
                     'product' => (string) ($row['plan_name'] ?? ''),
                     // ⛔ WHMCS's own vocabulary, not ours. It matches an imported account to
                     // a service by this word, and an unrecognised one is silently skipped.
-                    'status' => ($row['status'] ?? '') === 'suspended' ? 'Suspended' : 'Active',
+                    'status' => zinn_siteStatus($row['status'] ?? null)[0],
                     // ⛔⛔ WHMCS'S OWN IMPORT SCREEN CRASHES WITHOUT THIS (D18638). Its
                     // `SyncItem::getCreated()` runs `Carbon::createFromFormat('Y-m-d H:i:s',
                     // $created)` with no null check, so a row that omits the key takes the
