@@ -65,10 +65,13 @@ A provisioning module so a WHMCS shop can sell Zinn® hosting without leaving WH
 4. Press **Test Connection** on the server. It calls the API and reports whether your programme
    can sell (and why not) and every permission the key lacks.
 
-### Before your first order: you need a plan with site allowance
+### Before your first order: you need a reseller plan
 
-⛔ **The module cannot conjure hosting out of nothing.** Sites your clients order are counted
-against **your** reseller plan, so an order placed before you hold one is refused with:
+There is no site or client limit on a reseller plan: fair use is counted in storage and
+visits for your tier, and above it your sites stay online and you add a pack or move up.
+
+⛔ **The module cannot conjure hosting out of nothing.** Sites your clients order are hosted
+under **your** reseller plan, so an order placed before you hold one is refused with:
 
 > This organization has no hosting plan, so it cannot host a site yet. Choose a plan to
 > continue. (max_sites: 0; sites_in_use: 0)
