@@ -65,6 +65,28 @@ final class Webhook
     }
 
     /**
+     * The event inside one delivery body.
+     *
+     * Zinn posts every webhook in one envelope, `{id, type, topic, org_id, subject, text, html,
+     * data}`, and the reseller event (`{id, type, occurred_at, data: {service_id, status, ...}}`)
+     * is its `data`. Reading the envelope itself finds no service and changes nothing (D105310),
+     * so the event is taken from `data` when `data` is one (a string `type` and an array
+     * `data` of its own); a body that is already a bare event is read as it is. The verify
+     * delivery has no inner `data` and keeps the envelope, whose `type` is the same.
+     *
+     * @param array<string,mixed> $body The decoded body.
+     * @return array<string,mixed>
+     */
+    public static function event(array $body): array
+    {
+        $inner = $body['data'] ?? null;
+        if (is_array($inner) && is_string($inner['type'] ?? null) && is_array($inner['data'] ?? null)) {
+            return $inner;
+        }
+        return $body;
+    }
+
+    /**
      * The change one delivery asks for, or null when it asks for none.
      *
      * The payload's `status` decides; the event type is the fallback when it carries none.

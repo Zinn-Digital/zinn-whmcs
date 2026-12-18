@@ -55,10 +55,12 @@ if (!Webhook::authentic($zinnRaw, $zinnHeaders, $zinnSecrets)) {
     zinn_webhookAnswer(401, ['error' => 'signature did not verify (or the delivery is older than 5 minutes)']);
 }
 
-$zinnEvent = json_decode($zinnRaw, true);
-if (!is_array($zinnEvent)) {
+$zinnBody = json_decode($zinnRaw, true);
+if (!is_array($zinnBody)) {
     zinn_webhookAnswer(400, ['error' => 'body is not JSON']);
 }
+// The reseller event rides under the delivery envelope's `data` (D105310).
+$zinnEvent = Webhook::event($zinnBody);
 $zinnType = is_string($zinnEvent['type'] ?? null) ? $zinnEvent['type'] : '';
 if ($zinnType === 'reseller.webhook_verify') {
     zinn_webhookAnswer(200, ['ok' => true, 'verified' => true]);
