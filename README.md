@@ -171,6 +171,29 @@ through WHMCS; we bill you, on your wholesale statement. An upgrade performed he
 moves entitlements and the wholesale line, and touches no card — WHMCS has already taken your
 client's money and computed its own proration.
 
+## Hear about changes as they happen (webhook)
+
+When we change one of your clients' services on our side (suspended, restricted, held after a
+security finding, reactivated, deleted), the module can update the WHMCS service straight away,
+so WHMCS never shows a state we have already changed. Set it up once per Zinn server:
+
+1. Subscribe the module's address with `POST /v1/reseller/webhook-subscriptions`
+   (`{"endpoint": "https://<your WHMCS>/modules/servers/zinn/webhook.php", "events": []}`,
+   empty = every event).
+2. The answer carries the signing secret **once**. Paste it into that Zinn server's
+   **Access Hash** (Setup > Products/Services > Servers). The API key stays in Password.
+3. We send one signed verification POST; the module answers it and the subscription becomes
+   `active` (`GET /v1/reseller/webhook-subscriptions` shows it).
+
+Every delivery is checked against the raw body and the Access Hash of each Zinn server; an
+unsigned, altered or older-than-five-minutes POST is refused with 401 and changes nothing. A
+signed one sets the service (the one whose username is the site id) to Pending, Active,
+Suspended or Terminated, writes our plain words into the suspend reason, and logs it in the
+Activity Log. A delivery older than the last one applied to that service changes nothing, so a
+late retry never undoes a newer change. Cancelled and Fraud services are never touched: those
+are your billing decisions. Delivery is at least once and retried; the service page's Zinn
+status field always reads the live state, so a POST that never arrived is still visible there.
+
 ## What it does not do
 
 This module has no privileged path into our platform. Every call it makes is a documented
