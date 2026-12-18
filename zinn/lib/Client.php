@@ -242,6 +242,56 @@ class Client
         return $logicalKey . '-' . substr(sha1($encoded), 0, 10);
     }
 
+    /**
+     * P7-222: check that a webhook POST really came from Zinn Digital, and is fresh.
+     *
+     * Every delivery to an address you subscribed (POST /v1/reseller/webhook-subscriptions)
+     * carries:
+     *   X-Zinn-Signature: sha256=<hex HMAC-SHA256 over "<X-Zinn-Timestamp>.<raw body>">
+     *   X-Zinn-Timestamp: unix seconds
+     *   X-Zinn-Delivery:  `<subscription id>:<event id>`, the same on every retry (de-duplicate on it)
+     *   X-Zinn-Event:     the event type
+     * The secret is the one shown ONCE when the subscription was created.
+     *
+     * ⛔ Pass the RAW body exactly as received (`file_get_contents('php://input')`), never a
+     * re-encoded `json_decode` result: re-encoding changes spacing and the MAC no longer matches.
+     * The timestamp is inside the MAC, so an old captured delivery cannot be replayed once it
+     * is older than $maxAgeSeconds.
+     *
+     * @param string               $rawBody       The request body, byte for byte.
+     * @param array<string,string> $headers       Request headers (any case), e.g. getallheaders().
+     * @param string               $secret        The subscription's signing secret.
+     * @param int                  $maxAgeSeconds Reject deliveries older (or further ahead) than this.
+     * @param int|null             $now           Unix time to check against (tests only).
+     * @return bool True only for a correctly signed, fresh delivery.
+     */
+    public static function verifyWebhook(
+        string $rawBody,
+        array $headers,
+        string $secret,
+        int $maxAgeSeconds = 300,
+        ?int $now = null
+    ): bool {
+        if ($secret === '') {
+            return false;
+        }
+        $lower = [];
+        foreach ($headers as $name => $value) {
+            $lower[strtolower((string) $name)] = is_array($value) ? (string) reset($value) : (string) $value;
+        }
+        $timestamp = $lower['x-zinn-timestamp'] ?? '';
+        $signature = $lower['x-zinn-signature'] ?? '';
+        if (!ctype_digit($timestamp)) {
+            return false;
+        }
+        $now = $now ?? time();
+        if (abs($now - (int) $timestamp) > $maxAgeSeconds) {
+            return false;
+        }
+        $expected = 'sha256=' . hash_hmac('sha256', $timestamp . '.' . $rawBody, $secret);
+        return hash_equals($expected, $signature);
+    }
+
     public function headers(bool $hasBody, string $idempotencyKey): array
     {
         $headers = [
