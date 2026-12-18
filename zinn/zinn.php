@@ -43,6 +43,11 @@ if (!defined('WHMCS')) {
  */
 const ZINN_STACKS = 'dotnet,headless_cms,nextcloud,node,one_click,owncloud,php,php_app,python,ruby,static,woocommerce,wordpress';
 
+/** What Test Connection says when no plan grants the reseller hosting (P7-212). */
+const ZINN_NO_PLAN_PROBLEM = 'You have no reseller plan yet, so your first order will be refused'
+    . ' ("This organization has no hosting plan"). Choose a reseller plan in your Zinn dashboard,'
+    . ' then test again.';
+
 require_once __DIR__ . '/lib/Client.php';
 require_once __DIR__ . '/lib/NoPackageNotice.php';
 
@@ -581,6 +586,11 @@ function zinn_connectionVerdict(array $program, array $key, ?array $needed): arr
     $problems = [];
     if (empty($program['can_sell'])) {
         $problems[] = zinn_cannotSellReason($program);
+    }
+    // P7-212: an active programme with no reseller plan has `can_sell` true, and its first
+    // order is refused "This organization has no hosting plan". Absent (older API): not judged.
+    if (($program['has_hosting_plan'] ?? null) === false) {
+        $problems[] = ZINN_NO_PLAN_PROBLEM;
     }
     if ($needed === null) {
         $problems[] = 'The module\'s permission list (api-permissions.json) is missing from its folder,'

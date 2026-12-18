@@ -77,9 +77,10 @@ under **your** reseller plan, so an order placed before you hold one is refused 
 > continue. (max_sites: 0; sites_in_use: 0)
 
 That is not a module fault and re-installing will not change it — buy or extend your reseller
-plan in the Zinn® dashboard and the same order succeeds. ⭐ **Test Connection cannot tell you
-this**, because it reads your programme rather than trying to provision anything: a green
-connection test is not evidence that an order will succeed.
+plan in the Zinn® dashboard and the same order succeeds. ⭐ **Test Connection tells you this
+first** (P7-212): it reads `has_hosting_plan` from `GET /v1/reseller/program` and says _"You
+have no reseller plan yet, so your first order will be refused"_. It still provisions nothing,
+so it checks your programme, plan and key, not the order itself.
 
 ## The API key
 
