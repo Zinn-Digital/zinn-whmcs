@@ -34,6 +34,13 @@ use RuntimeException;
 class Client
 {
     /**
+     * The release this copy belongs to. The build (scripts/build-integration-zips.py)
+     * stamps the release version here, so the User-Agent tells us which module version
+     * a panel runs. A source checkout says 'dev'.
+     */
+    public const MODULE_VERSION = 'dev';
+
+    /**
      * Seconds to wait. WHMCS runs provisioning inside a request, and an admin staring at a
      * spinner for a minute will click again — which is precisely the double-provision the
      * idempotency keys exist to survive. Short, and honest about it.
@@ -297,7 +304,7 @@ class Client
         $headers = [
             'Authorization: Bearer ' . $this->key,
             'Accept: application/json',
-            'User-Agent: ZinnWHMCS/1.0',
+            'User-Agent: ZinnWHMCS/' . self::MODULE_VERSION,
         ];
         if ($hasBody) {
             $headers[] = 'Content-Type: application/json';
