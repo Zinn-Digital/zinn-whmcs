@@ -172,6 +172,24 @@ through WHMCS; we bill you, on your wholesale statement. An upgrade performed he
 moves entitlements and the wholesale line, and touches no card — WHMCS has already taken your
 client's money and computed its own proration.
 
+## Sell SEO and AI products as addons
+
+Sell Zinn® SEO Autopilot, AI Visibility, SEO data tools and done-for-you SEO to your hosting
+clients as WHMCS **product addons**:
+
+1. **Setup > Products/Services > Product Addons > Create New**, name it and set your price
+   (what your client pays you).
+2. On **Module Settings** choose **Zinn**, then pick the product in **SEO or AI product**. The
+   list is read live from your account and shows each product's cost to you and the price you
+   set in your Zinn® dashboard, so you can see your margin.
+3. Offer the addon on your Zinn hosting products.
+
+When the addon activates, the product is ordered for that client and billed to **you** at your
+cost on your wholesale statement; your client is never charged by Zinn®. Terminating the addon
+stops the product. Suspending, unsuspending or renewing the addon never touches the client's
+hosting. A product group you switched off in your Zinn® dashboard is marked "[switched off]"
+in the list and cannot be ordered.
+
 ## Hear about changes as they happen (webhook)
 
 When we change one of your clients' services on our side (suspended, restricted, held after a

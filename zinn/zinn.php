@@ -127,6 +127,18 @@ function zinn_ConfigOptions(): array
                 . 'flat reseller fee, so a package adds no wholesale hosting line. An order '
                 . 'without a package is refused: a client with no package can create nothing.',
         ],
+        // RS-4-02 (docs/1480 §8): slot 6 (the old "Billing interval" slot, now free) names
+        // the Zinn SEO/AI product a PRODUCT ADDON sells. Read only on addon calls
+        // (`zinn_extraCode`), so a stale slot-6 value on a product is never a product code.
+        'SEO or AI product' => [
+            'Type' => 'text',
+            'Size' => '40',
+            'Loader' => 'zinn_LoaderExtras',
+            'SimpleMode' => true,
+            'Description' => 'Product addons only: the Zinn SEO or AI product this addon '
+                . 'sells (the list shows your cost and your price). Leave empty on hosting '
+                . 'products. Billed to you at your cost; you charge your client in WHMCS.',
+        ],
     ];
 }
 
@@ -205,6 +217,11 @@ function zinn_sitePayload(
 function zinn_CreateAccount(array $params, ?Client $client = null): string
 {
     try {
+        // ⛔ RS-4-02: a Zinn SEO/AI product addon is ordered for the client, billed to you,
+        // and never builds a site. Checked before anything reads the site id.
+        if (zinn_extraCode($params) !== '') {
+            return zinn_orderExtraAddon($params, $client ?? Client::fromParams($params));
+        }
         // ⭐ Injectable like the button handlers below, and for the reason D17702 records:
         // an entry point that mints its own client can only be exercised by making a real
         // HTTP call, so the one function where the money is was the one function no test
@@ -259,6 +276,11 @@ function zinn_CreateAccount(array $params, ?Client $client = null): string
 function zinn_SuspendAccount(array $params): string
 {
     try {
+        // ⛔ RS-4-02: an SEO/AI product addon never suspends, unsuspends, re-plans or renews
+        // the parent site; WHMCS bills the addon, termination stops the product.
+        if (zinn_extraCode($params) !== '') {
+            return 'success';
+        }
         $site = zinn_requireSiteId($params);
         Client::fromParams($params)->post(
             '/v1/reseller/services/' . rawurlencode($site) . '/suspend',
@@ -283,6 +305,11 @@ function zinn_SuspendAccount(array $params): string
 function zinn_UnsuspendAccount(array $params): string
 {
     try {
+        // ⛔ RS-4-02: an SEO/AI product addon never suspends, unsuspends, re-plans or renews
+        // the parent site; WHMCS bills the addon, termination stops the product.
+        if (zinn_extraCode($params) !== '') {
+            return 'success';
+        }
         $site = zinn_requireSiteId($params);
         Client::fromParams($params)->post(
             '/v1/reseller/services/' . rawurlencode($site) . '/unsuspend',
@@ -325,6 +352,10 @@ function zinn_UnsuspendAccount(array $params): string
 function zinn_TerminateAccount(array $params, ?Client $client = null): string
 {
     try {
+        // ⛔ RS-4-02: terminating an SEO/AI product addon stops that product only.
+        if (zinn_extraCode($params) !== '') {
+            return zinn_stopExtraAddon($params, $client ?? Client::fromParams($params));
+        }
         $site = zinn_requireSiteId($params);
         $client = $client ?? Client::fromParams($params);
         try {
@@ -899,6 +930,11 @@ function zinn_clientPlan(Client $client, string $orgId, array $params): string
 function zinn_ChangePackage(array $params): string
 {
     try {
+        // ⛔ RS-4-02: an SEO/AI product addon never suspends, unsuspends, re-plans or renews
+        // the parent site; WHMCS bills the addon, termination stops the product.
+        if (zinn_extraCode($params) !== '') {
+            return 'success';
+        }
         $site = zinn_requireSiteId($params);
         $client = Client::fromParams($params);
         $path = '/v1/reseller/services/' . rawurlencode($site);
@@ -1010,6 +1046,11 @@ function zinn_ChangePassword(array $params): string
 function zinn_Renew(array $params): string
 {
     try {
+        // ⛔ RS-4-02: an SEO/AI product addon never suspends, unsuspends, re-plans or renews
+        // the parent site; WHMCS bills the addon, termination stops the product.
+        if (zinn_extraCode($params) !== '') {
+            return 'success';
+        }
         // Read the service back so a renewal on a terminated or unknown service is reported
         // rather than silently accepted — a renewal that "succeeds" against nothing is how a
         // reseller keeps billing a client for hosting that no longer exists.
@@ -1475,4 +1516,167 @@ function zinn_humanBytes($bytes): string
         $index++;
     }
     return round($value, 1) . ' ' . $units[$index];
+}
+/**
+ * RS-4-02 (docs/1480 §8): Zinn SEO and AI products sold as WHMCS PRODUCT ADDONS.
+ *
+ * Set a product addon's module to "Zinn" and pick the product in "SEO or AI product". WHMCS
+ * then calls this module for the ADDON (`$params['model']` is a `WHMCS\Service\Addon`, the
+ * documented module parameter since WHMCS 7.2; its `id` is tblhostingaddons.id), and every lifecycle
+ * function below branches here FIRST, so an addon never touches the parent site: suspending
+ * an unpaid SEO addon must never suspend the client's hosting.
+ *
+ * ⛔ The order is always billed to YOU, the reseller (`Client::extraOrderBody()` sets
+ * `billed_to: reseller`): you charge your client in WHMCS at the price you set, and the line
+ * lands on your Zinn statement at your cost. The WHMCS addon id is the order reference, so a
+ * retried activation returns the first purchase instead of a second one.
+ *
+ * ⛔ The addon test is an addon id > 0 AND a product code. A product (not an addon) never has
+ * an addon id (its model is a `WHMCS\Service\Service`), so a value left in configoption6 by the old "Billing interval" option on a
+ * product can never be read as a product code.
+ *
+ * @param array<string,mixed> $params WHMCS module parameters.
+ * @return int The WHMCS addon id, or 0 when this call is for a product.
+ */
+function zinn_addonId(array $params): int
+{
+    $model = $params['model'] ?? null;
+    if (is_object($model)) {
+        // The documented signal: the model is the addon instance, or the product's service.
+        return $model instanceof \WHMCS\Service\Addon ? (int) $model->id : 0;
+    }
+    // Never `addonid` (lowercase): in WHMCS that is the addon DEFINITION (tbladdons), shared
+    // by every client who bought it, so it would make one order reference for all of them.
+    return (int) ($params['addonId'] ?? 0);
+}
+
+/**
+ * The Zinn product code a module-backed addon sells, or '' when this call is not one.
+ *
+ * @param array<string,mixed> $params WHMCS module parameters.
+ * @return string
+ */
+function zinn_extraCode(array $params): string
+{
+    if (zinn_addonId($params) <= 0) {
+        return '';
+    }
+    return trim((string) ($params['configoption6'] ?? ''));
+}
+
+/**
+ * The "SEO or AI product" dropdown: your SEO and AI products with your cost and your price,
+ * read live from `GET /v1/reseller/extra-prices`, so you price the addon knowing your margin.
+ *
+ * @param array<string,mixed> $params WHMCS server parameters.
+ * @param Client|null         $client Injectable for tests.
+ * @return array<string,string> code => label
+ */
+function zinn_LoaderExtras(array $params, ?Client $client = null): array
+{
+    $client = $client ?? Client::fromParams($params);
+    $list = $client->extraPrices();
+    $out = [];
+    foreach ((array) ($list['items'] ?? []) as $item) {
+        $code = (string) ($item['code'] ?? '');
+        if ($code === '') {
+            continue;
+        }
+        $currency = (string) ($item['currency'] ?? ($list['currency'] ?? ''));
+        $label = (string) ($item['name'] ?? $code)
+            . ' (' . (string) ($item['interval'] ?? '') . '; your cost '
+            . zinn_minor((int) ($item['your_cost_minor'] ?? 0), $currency)
+            . ', your price ' . zinn_minor((int) ($item['your_price_minor'] ?? 0), $currency) . ')';
+        if (($item['on_sale'] ?? true) === false) {
+            $label .= ' [switched off]';
+        }
+        $out[$code] = $label;
+    }
+    return $out;
+}
+
+/**
+ * Minor units as a plain decimal amount with its currency, e.g. "12.75 USD".
+ *
+ * @param int    $minor    Amount in minor units.
+ * @param string $currency ISO-4217 code.
+ * @return string
+ */
+function zinn_minor(int $minor, string $currency): string
+{
+    $zero = ['JPY', 'KRW', 'VND', 'CLP', 'ISK', 'HUF', 'TWD', 'UGX', 'XAF', 'XOF'];
+    $places = in_array(strtoupper($currency), $zero, true) ? 0 : 2;
+    return number_format($minor / (10 ** $places), $places, '.', '') . ' ' . strtoupper($currency);
+}
+
+/**
+ * Order the addon's product for the client, billed to the reseller, and remember the purchase.
+ *
+ * @param array<string,mixed> $params WHMCS module parameters (an addon call).
+ * @param Client              $client The API client.
+ * @return string 'success' or the reason.
+ */
+function zinn_orderExtraAddon(array $params, Client $client): string
+{
+    $addonId = zinn_addonId($params);
+    $orgId = zinn_clientOrg($client, $params);
+    $siteId = zinn_parentSiteId($params);
+    $purchase = $client->orderExtra($orgId, zinn_extraCode($params), 'whmcs-addon-' . $addonId, $siteId);
+    $purchaseId = (string) ($purchase['purchase_id'] ?? '');
+    if ($purchaseId === '') {
+        return 'Zinn accepted the order but returned no purchase id, so it cannot be stopped '
+            . 'from here later. Check the client in your Zinn dashboard before retrying.';
+    }
+    zinn_ensureExtrasTable();
+    Capsule::table('mod_zinn_extras')->updateOrInsert(
+        ['addon_id' => $addonId],
+        ['purchase_id' => $purchaseId, 'org_id' => $orgId]
+    );
+    return 'success';
+}
+
+/**
+ * Stop the addon's product. Nothing recorded means nothing was ever ordered: success.
+ *
+ * @param array<string,mixed> $params WHMCS module parameters (an addon call).
+ * @param Client              $client The API client.
+ * @return string 'success' or the reason.
+ */
+function zinn_stopExtraAddon(array $params, Client $client): string
+{
+    zinn_ensureExtrasTable();
+    $row = Capsule::table('mod_zinn_extras')->where('addon_id', zinn_addonId($params))->first();
+    if ($row === null) {
+        return 'success';
+    }
+    $client->stopExtra((string) $row->org_id, (string) $row->purchase_id);
+    return 'success';
+}
+
+/**
+ * The parent service's Zinn site id, so a per-site product is attached to the right site.
+ *
+ * @param array<string,mixed> $params WHMCS module parameters (an addon call).
+ * @return string The site id, or '' when the parent has none.
+ */
+function zinn_parentSiteId(array $params): string
+{
+    $parent = Capsule::table('tblhosting')->where('id', (int) ($params['serviceid'] ?? 0))->first();
+    $value = $parent === null ? '' : trim((string) ($parent->username ?? ''));
+    return zinn_isSiteId($value) ? $value : '';
+}
+
+/**
+ * The addon -> purchase table, created on first use like `mod_zinn_clients`.
+ */
+function zinn_ensureExtrasTable(): void
+{
+    if (Capsule::schema()->hasTable('mod_zinn_extras')) {
+        return;
+    }
+    Capsule::schema()->create('mod_zinn_extras', function ($table) {
+        $table->integer('addon_id')->primary();
+        $table->string('purchase_id', 64);
+        $table->string('org_id', 64);
+    });
 }
