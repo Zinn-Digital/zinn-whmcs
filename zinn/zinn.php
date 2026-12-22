@@ -93,6 +93,8 @@ function zinn_ConfigOptions(): array
             'Type' => 'text',
             'Size' => '32',
             'Default' => 'mainstream',
+            'Loader' => 'zinn_LoaderLines',
+            'SimpleMode' => true,
             'Description' => 'The Zinn product line to provision — mainstream, footprint_free, '
                 . 'wordpress, linux, cloud, agency, app_hosting and the rest. '
                 . 'GET /v1/reseller/lines lists the ones you sell; an unknown code is refused '
@@ -107,12 +109,16 @@ function zinn_ConfigOptions(): array
         'Application' => [
             'Type' => 'text',
             'Size' => '32',
+            'Loader' => 'zinn_LoaderApplications',
+            'SimpleMode' => true,
             'Description' => 'Only for the one_click and headless_cms stacks — the application '
                 . 'key to install. Naming one on any other stack is refused.',
         ],
         'PHP version' => [
             'Type' => 'text',
             'Size' => '8',
+            'Loader' => 'zinn_LoaderPhpVersions',
+            'SimpleMode' => true,
             'Description' => 'Optional, e.g. 8.3. Leave empty for the product line default.',
         ],
         // ⚖️ P7-211 ([A206] [A241] [A267]): YOUR package, i.e. what the client may use. Hosting
@@ -122,6 +128,8 @@ function zinn_ConfigOptions(): array
         'Package' => [
             'Type' => 'text',
             'Size' => '32',
+            'Loader' => 'zinn_LoaderPackages',
+            'SimpleMode' => true,
             'Description' => 'REQUIRED. The package this product gives the client: what they '
                 . 'may use (GET /v1/reseller/prices lists your packages). Hosting is in your '
                 . 'flat reseller fee, so a package adds no wholesale hosting line. An order '
@@ -191,11 +199,11 @@ function zinn_sitePayload(
     if ($subscriptionId !== '') {
         $payload['subscription_id'] = $subscriptionId;
     }
-    $application = trim((string) ($params['configoption3'] ?? ''));
+    $application = zinn_orderChoice($params, 'Application', 'configoption3');
     if ($application !== '') {
         $payload['application'] = $application;
     }
-    $phpVersion = trim((string) ($params['configoption4'] ?? ''));
+    $phpVersion = zinn_orderChoice($params, 'PHP version', 'configoption4');
     if ($phpVersion !== '') {
         $payload['php_version'] = $phpVersion;
     }
@@ -1591,6 +1599,102 @@ function zinn_LoaderExtras(array $params, ?Client $client = null): array
             $label .= ' [switched off]';
         }
         $out[$code] = $label;
+    }
+    return $out;
+}
+
+/**
+ * P7-220: what the client picked at order wins over the product setting. A WHMCS
+ * configurable option named exactly like the module setting ("PHP version", "Application")
+ * arrives in `$params['configoptions']`; an empty pick falls back to the product setting.
+ *
+ * @param array<string,mixed> $params WHMCS module parameters.
+ * @param string              $name   Configurable option name.
+ * @param string              $slot   Product setting slot, e.g. configoption4.
+ * @return string
+ */
+function zinn_orderChoice(array $params, string $name, string $slot): string
+{
+    $options = (array) ($params['configoptions'] ?? []);
+    $picked = trim((string) ($options[$name] ?? ''));
+    return $picked !== '' ? $picked : trim((string) ($params[$slot] ?? ''));
+}
+
+/**
+ * P7-220 loader: the product lines you sell (GET /v1/reseller/lines), switched-off lines
+ * left out, so a product is set up by picking, never by typing a code.
+ *
+ * @param array<string,mixed> $params WHMCS module parameters.
+ * @return array<string,string>
+ */
+function zinn_LoaderLines(array $params, ?Client $client = null): array
+{
+    $client = $client ?? Client::fromParams($params);
+    $out = [];
+    foreach ((array) ($client->get('/v1/reseller/lines')['data'] ?? []) as $line) {
+        $code = (string) ($line['code'] ?? '');
+        if ($code !== '' && ($line['enabled'] ?? true) !== false) {
+            $out[$code] = (string) ($line['name'] ?? $code);
+        }
+    }
+    return $out;
+}
+
+/**
+ * P7-220 loader: your packages (GET /v1/reseller/prices), one entry per active plan code.
+ *
+ * @param array<string,mixed> $params WHMCS module parameters.
+ * @return array<string,string>
+ */
+function zinn_LoaderPackages(array $params, ?Client $client = null): array
+{
+    $client = $client ?? Client::fromParams($params);
+    $out = [];
+    foreach ((array) ($client->get('/v1/reseller/prices')['data'] ?? []) as $row) {
+        $code = (string) ($row['plan_code'] ?? '');
+        if ($code !== '' && !isset($out[$code]) && ($row['is_active'] ?? true) !== false) {
+            $out[$code] = (string) ($row['plan_name'] ?? $code);
+        }
+    }
+    return $out;
+}
+
+/**
+ * P7-220 loader: the applications we install (GET /v1/catalog/applications); the empty
+ * first choice is right for every stack that is not one_click or headless_cms.
+ *
+ * @param array<string,mixed> $params WHMCS module parameters.
+ * @return array<string,string>
+ */
+function zinn_LoaderApplications(array $params, ?Client $client = null): array
+{
+    $client = $client ?? Client::fromParams($params);
+    $out = ['' => 'None (not a one-click stack)'];
+    foreach ((array) ($client->get('/v1/catalog/applications')['data'] ?? []) as $app) {
+        $key = (string) ($app['key'] ?? '');
+        if ($key !== '') {
+            $out[$key] = (string) ($app['name'] ?? $key);
+        }
+    }
+    return $out;
+}
+
+/**
+ * P7-220 loader: the active PHP versions offered to new sites (GET /v1/catalog/php-versions);
+ * the empty first choice means "the product line default".
+ *
+ * @param array<string,mixed> $params WHMCS module parameters.
+ * @return array<string,string>
+ */
+function zinn_LoaderPhpVersions(array $params, ?Client $client = null): array
+{
+    $client = $client ?? Client::fromParams($params);
+    $out = ['' => 'Product line default'];
+    foreach ((array) ($client->get('/v1/catalog/php-versions')['data'] ?? []) as $row) {
+        $version = (string) ($row['version'] ?? '');
+        if ($version !== '' && ($row['status'] ?? 'active') === 'active') {
+            $out[$version] = 'PHP ' . $version . (($row['is_default'] ?? false) ? ' (default)' : '');
+        }
     }
     return $out;
 }

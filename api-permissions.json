@@ -102,6 +102,26 @@
       "needs": ["reseller.view"]
     },
     {
+      "method": "GET",
+      "path": "/v1/reseller/lines",
+      "needs": ["reseller.view"]
+    },
+    {
+      "method": "GET",
+      "path": "/v1/reseller/prices",
+      "needs": ["reseller.view"]
+    },
+    {
+      "method": "GET",
+      "path": "/v1/catalog/applications",
+      "needs": []
+    },
+    {
+      "method": "GET",
+      "path": "/v1/catalog/php-versions",
+      "needs": []
+    },
+    {
       "method": "POST",
       "path": "/v1/reseller/clients/{}/extras",
       "needs": ["reseller.provision"]
