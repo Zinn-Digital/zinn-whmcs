@@ -27,4 +27,5 @@ return [
     'status.failed' => 'Konfigurationen misslyckades',
     'status.deleting' => 'Raderas',
     'status.deleted' => 'Borttagen',
+    'error.unavailable' => 'Det gick inte att utföra just nu. Försök igen om några minuter och kontakta support om problemet kvarstår.',
 ];

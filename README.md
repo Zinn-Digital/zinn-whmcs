@@ -20,7 +20,9 @@ A provisioning module so a WHMCS shop can sell Zinn® hosting without leaving WH
    `modules/servers/zinn/zinn.php`.
 2. In WHMCS, go to **Configuration → System Settings → Servers** and add a server:
    - **Type**: `Zinn Digital`
-   - **Hostname**: `api.zinndigital.com`
+   - **Hostname**: `api.clientsitepanel.com`
+     (a neutral, unbranded address: your clients and their sites never see our name in a request.
+     `api.zinndigital.com` answers the same API, so a server set up before 1.0.45 keeps working.)
    - **Password**: your Zinn® API key (see below)
 3. Create a product and set its **Module Settings** to that server. The fields are:
 

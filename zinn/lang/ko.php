@@ -27,4 +27,5 @@ return [
     'status.failed' => '설정 실패',
     'status.deleting' => '삭제 중',
     'status.deleted' => '삭제됨',
+    'error.unavailable' => '지금은 해당 작업을 수행할 수 없습니다. 몇 분 후에 다시 시도해 보시고, 문제가 계속되면 지원팀에 문의해 주세요.',
 ];

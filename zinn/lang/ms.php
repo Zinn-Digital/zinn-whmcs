@@ -27,4 +27,5 @@ return [
     'status.failed' => 'Persediaan gagal',
     'status.deleting' => 'Sedang dipadamkan',
     'status.deleted' => 'Dipadamkan',
+    'error.unavailable' => 'Tindakan itu tidak dapat dilakukan sebentar tadi. Sila cuba lagi dalam beberapa minit, dan hubungi sokongan jika perkara ini berterusan.',
 ];

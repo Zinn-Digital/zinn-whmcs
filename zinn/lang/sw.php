@@ -27,4 +27,5 @@ return [
     'status.failed' => 'Usanidi umeshindwa',
     'status.deleting' => 'Inafutwa',
     'status.deleted' => 'Imeondolewa',
+    'error.unavailable' => 'Hiyo haikuweza kufanywa sasa hivi. Tafadhali jaribu tena baada ya dakika chache, na uwasiliane na usaidizi ikiwa itaendelea kutokea.',
 ];

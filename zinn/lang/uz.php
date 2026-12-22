@@ -27,4 +27,5 @@ return [
     'status.failed' => 'Sozlash amalga oshmadi',
     'status.deleting' => 'Oʻchirilmoqda',
     'status.deleted' => 'Oʻchirildi',
+    'error.unavailable' => 'Buni hozir bajarib boʻlmadi. Iltimos, bir necha daqiqadan soʻng qayta urinib koʻring va agar bu holat takrorlanaversa, qoʻllab-quvvatlash bilan bogʻlaning.',
 ];

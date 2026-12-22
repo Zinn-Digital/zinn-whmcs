@@ -69,7 +69,7 @@ function zinndomains_getConfigArray(): array
             'FriendlyName' => 'API address',
             'Type' => 'text',
             'Size' => '60',
-            'Default' => 'https://api.zinndigital.com',
+            'Default' => 'https://api.clientsitepanel.com',
             'Description' => 'Leave as it is unless Zinn Digital told you otherwise.',
         ],
     ];

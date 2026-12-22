@@ -27,4 +27,5 @@ return [
     'status.failed' => 'Dejintu way fashilantay',
     'status.deleting' => 'Waa la tirtirayaa',
     'status.deleted' => 'Waa la tirtiray',
+    'error.unavailable' => 'Taasi lama samayn karin hadda. Fadlan isku day mar kale dhowr daqiiqo gudahood, oo la xiriir taageero haddii ay sii socoto.',
 ];

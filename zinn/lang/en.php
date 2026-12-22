@@ -33,4 +33,5 @@ return [
     'status.failed' => 'Setup failed',
     'status.deleting' => 'Being deleted',
     'status.deleted' => 'Deleted',
+    'error.unavailable' => 'That could not be done just now. Please try again in a few minutes, and contact support if it keeps happening.',
 ];

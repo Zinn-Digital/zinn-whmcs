@@ -27,4 +27,5 @@ return [
     'status.failed' => 'Penyiapan gagal',
     'status.deleting' => 'Sedang dihapus',
     'status.deleted' => 'Dihapus',
+    'error.unavailable' => 'Tindakan tersebut tidak dapat dilakukan saat ini. Silakan coba lagi dalam beberapa menit, dan hubungi dukungan jika masalah terus berlanjut.',
 ];

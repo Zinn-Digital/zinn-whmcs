@@ -27,4 +27,5 @@ return [
     'status.failed' => 'Saitawa ta gaza',
     'status.deleting' => 'Ana kan sharewa',
     'status.deleted' => 'An goge',
+    'error.unavailable' => 'Ba a iya yin hakan a yanzu ba. Da fatan za a sake gwadawa nan da \'yan mintuna, sannan a tuntuɓi taimako idan hakan ya ci gaba da faruwa.',
 ];

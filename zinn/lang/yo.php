@@ -27,4 +27,5 @@ return [
     'status.failed' => 'Ìṣètò kùnà',
     'status.deleting' => 'A ń pa á rẹ́ lọ́wọ́',
     'status.deleted' => 'Ti paarẹ',
+    'error.unavailable' => 'Kò ṣeé ṣe láti ṣe ìyẹn ní báyìí. Jọ̀wọ́ gbìyànjú lẹ́ẹ̀kan sí i ní ìṣẹ́jú díẹ̀, kí o sì kàn sí ìtìlẹ́yìn tí ó bá ń bá a lọ.',
 ];

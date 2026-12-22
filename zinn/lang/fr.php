@@ -27,4 +27,5 @@ return [
     'status.failed' => 'Échec de la configuration',
     'status.deleting' => 'En cours de suppression',
     'status.deleted' => 'Supprimé',
+    'error.unavailable' => 'Cette action n’a pas pu être effectuée pour le moment. Veuillez réessayer dans quelques minutes et contacter l’assistance si le problème persiste.',
 ];

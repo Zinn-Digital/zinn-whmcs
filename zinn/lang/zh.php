@@ -27,4 +27,5 @@ return [
     'status.failed' => '设置失败',
     'status.deleting' => '正在删除',
     'status.deleted' => '已删除',
+    'error.unavailable' => '目前无法完成该操作。请在几分钟后重试，如果问题仍然存在，请联系支持团队。',
 ];

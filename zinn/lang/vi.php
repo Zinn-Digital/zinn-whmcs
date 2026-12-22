@@ -27,4 +27,5 @@ return [
     'status.failed' => 'Thiết lập không thành công',
     'status.deleting' => 'Đang được xóa',
     'status.deleted' => 'Đã xóa',
+    'error.unavailable' => 'Hiện tại không thể thực hiện thao tác đó. Vui lòng thử lại sau vài phút và liên hệ với bộ phận hỗ trợ nếu sự cố vẫn tiếp diễn.',
 ];

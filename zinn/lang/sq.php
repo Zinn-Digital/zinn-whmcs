@@ -27,4 +27,5 @@ return [
     'status.failed' => 'Konfigurimi dështoi',
     'status.deleting' => 'Po fshihet',
     'status.deleted' => 'Fshirë',
+    'error.unavailable' => 'Kjo nuk mund të kryhej tani. Ju lutemi provoni përsëri pas disa minutash dhe kontaktoni me mbështetjen nëse kjo vazhdon të ndodhë.',
 ];

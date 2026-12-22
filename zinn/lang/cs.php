@@ -27,4 +27,5 @@ return [
     'status.failed' => 'Nastavení se nezdařilo',
     'status.deleting' => 'Maže se',
     'status.deleted' => 'Smazáno',
+    'error.unavailable' => 'Tuto akci se právě teď nepodařilo provést. Zkuste to prosím znovu za několik minut, a pokud to bude pokračovat, kontaktujte podporu.',
 ];

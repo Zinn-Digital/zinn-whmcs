@@ -83,4 +83,21 @@ final class ClientAreaLang
     {
         return $strings['status.' . $status] ?? $status;
     }
+
+    /**
+     * ⚖️ P7-224 (Q134): what a CLIENT reads when a call to the platform fails.
+     *
+     * The raw error names the platform's API, its host and its wording, so it goes to the
+     * admin's module log only. The client gets one plain sentence in their own language,
+     * with no product or host name in it: it renders under the reseller's brand.
+     *
+     * @param array<string,mixed> $params WHMCS module parameters (for the client's language).
+     */
+    public static function clientError(array $params, string $action, string $raw): string
+    {
+        if (function_exists('logModuleCall')) {
+            logModuleCall('zinn', 'client: ' . $action, '', $raw, '', []);
+        }
+        return self::strings(self::language($params))['error.unavailable'];
+    }
 }

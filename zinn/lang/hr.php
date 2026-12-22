@@ -27,4 +27,5 @@ return [
     'status.failed' => 'Postavljanje nije uspjelo',
     'status.deleting' => 'U tijeku je brisanje',
     'status.deleted' => 'Izbrisano',
+    'error.unavailable' => 'To trenutačno nije bilo moguće izvršiti. Pokušajte ponovno za nekoliko minuta i obratite se podršci ako se to nastavi događati.',
 ];

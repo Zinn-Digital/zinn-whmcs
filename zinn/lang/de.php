@@ -27,4 +27,5 @@ return [
     'status.failed' => 'Einrichtung fehlgeschlagen',
     'status.deleting' => 'Wird gelöscht',
     'status.deleted' => 'Gelöscht',
+    'error.unavailable' => 'Das konnte gerade nicht durchgeführt werden. Bitte versuchen Sie es in wenigen Minuten erneut und kontaktieren Sie den Support, falls das Problem weiterhin besteht.',
 ];

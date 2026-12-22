@@ -27,4 +27,5 @@ return [
     'status.failed' => 'セットアップに失敗しました',
     'status.deleting' => '削除中',
     'status.deleted' => '削除済み',
+    'error.unavailable' => '現時点では実行できませんでした。数分後にもう一度お試しいただき、問題が解決しない場合はサポートにお問い合わせください。',
 ];

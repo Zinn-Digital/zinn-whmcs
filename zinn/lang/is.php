@@ -27,4 +27,5 @@ return [
     'status.failed' => 'Uppsetning mistókst',
     'status.deleting' => 'Í eyðingu',
     'status.deleted' => 'Eytt',
+    'error.unavailable' => 'Ekki var hægt að framkvæma þetta rétt í þessu. Reyndu aftur eftir nokkrar mínútur og hafðu samband við aðstoð ef þetta heldur áfram að gerast.',
 ];

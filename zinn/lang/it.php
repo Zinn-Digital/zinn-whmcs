@@ -27,4 +27,5 @@ return [
     'status.failed' => 'Configurazione non riuscita',
     'status.deleting' => 'In fase di eliminazione',
     'status.deleted' => 'Eliminato',
+    'error.unavailable' => 'Non è stato possibile eseguire l\'operazione in questo momento. Riprovi tra qualche minuto e contatti il supporto se il problema persiste.',
 ];

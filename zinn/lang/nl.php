@@ -27,4 +27,5 @@ return [
     'status.failed' => 'Instellen mislukt',
     'status.deleting' => 'Wordt verwijderd',
     'status.deleted' => 'Verwijderd',
+    'error.unavailable' => 'Dat kon op dit moment niet worden uitgevoerd. Probeer het over een paar minuten opnieuw en neem contact op met ondersteuning als dit blijft gebeuren.',
 ];

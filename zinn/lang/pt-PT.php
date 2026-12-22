@@ -27,4 +27,5 @@ return [
     'status.failed' => 'Falha na configuração',
     'status.deleting' => 'A eliminar',
     'status.deleted' => 'Eliminado',
+    'error.unavailable' => 'Não foi possível efetuar essa ação neste momento. Tente novamente dentro de alguns minutos e contacte o suporte se a situação persistir.',
 ];

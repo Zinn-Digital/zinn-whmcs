@@ -27,4 +27,5 @@ return [
     'status.failed' => 'Kurulum başarısız oldu',
     'status.deleting' => 'Siliniyor',
     'status.deleted' => 'Silindi',
+    'error.unavailable' => 'Bu işlem şu anda gerçekleştirilemedi. Lütfen birkaç dakika sonra tekrar deneyin ve sorun devam ederse destek ile iletişime geçin.',
 ];

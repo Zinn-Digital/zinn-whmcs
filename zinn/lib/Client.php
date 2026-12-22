@@ -38,7 +38,7 @@ class Client
      * stamps the release version here, so the User-Agent tells us which module version
      * a panel runs. A source checkout says 'dev'.
      */
-    public const MODULE_VERSION = '1.0.44';
+    public const MODULE_VERSION = '1.0.45';
 
     /** P7-225: this module's slug in the public catalogue and its GitHub repository. */
     public const PLUGIN_SLUG = 'zinn-whmcs';
@@ -137,7 +137,7 @@ class Client
     public static function fromParams(array $params): self
     {
         $host = trim((string) ($params['serverhostname'] ?? ''));
-        $base = $host === '' ? 'https://api.zinndigital.com' : $host;
+        $base = $host === '' ? 'https://api.clientsitepanel.com' : $host;
         if (!preg_match('#^https?://#i', $base)) {
             // A WHMCS server entry usually holds a bare hostname. TLS is not negotiable for
             // a credential that can destroy hosting, so the scheme is forced rather than
@@ -434,7 +434,7 @@ class Client
         $headers = [
             'Authorization: Bearer ' . $this->key,
             'Accept: application/json',
-            'User-Agent: ZinnWHMCS/' . self::MODULE_VERSION,
+            'User-Agent: ClientSitePanel-WHMCS/' . self::MODULE_VERSION,
         ];
         if ($hasBody) {
             $headers[] = 'Content-Type: application/json';

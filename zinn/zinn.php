@@ -533,7 +533,7 @@ function zinn_ClientArea(array $params): array
     try {
         $row = Client::fromParams($params)->get('/v1/reseller/services/' . rawurlencode($site), []);
     } catch (Throwable $e) {
-        return ['templatefile' => 'clientarea', 'vars' => ['t' => $t, 'error' => $e->getMessage()]];
+        return ['templatefile' => 'clientarea', 'vars' => ['t' => $t, 'error' => \Zinn\WHMCS\ClientAreaLang::clientError($params, 'ClientArea', $e->getMessage())]];
     }
     $status = (string) ($row['status'] ?? '');
     return [
@@ -573,7 +573,7 @@ function zinn_ServiceSingleSignOn(array $params): array
         }
         return ['success' => true, 'redirectTo' => (string) $response['url']];
     } catch (Throwable $e) {
-        return ['success' => false, 'errorMsg' => $e->getMessage()];
+        return ['success' => false, 'errorMsg' => \Zinn\WHMCS\ClientAreaLang::clientError($params, 'SingleSignOn', $e->getMessage())];
     }
 }
 
@@ -1180,7 +1180,10 @@ function zinn_adminPurgeCache(array $params, ?Client $client = null): string
  */
 function zinn_clientPurgeCache(array $params, ?Client $client = null): string
 {
-    return zinn_purgeCache($params, $client);
+    // P7-224: the raw platform error goes to the admin's module log; the client reads a plain
+    // sentence in their language, with no host or product name in it.
+    $result = zinn_purgeCache($params, $client);
+    return $result === 'success' ? $result : \Zinn\WHMCS\ClientAreaLang::clientError($params, 'PurgeCache', $result);
 }
 
 /**
@@ -1224,7 +1227,9 @@ function zinn_adminBackup(array $params, ?Client $client = null): string
  */
 function zinn_clientBackup(array $params, ?Client $client = null): string
 {
-    return zinn_takeBackup($params, $client);
+    // P7-224: as zinn_clientPurgeCache: raw error to the module log, a plain sentence to the client.
+    $result = zinn_takeBackup($params, $client);
+    return $result === 'success' ? $result : \Zinn\WHMCS\ClientAreaLang::clientError($params, 'Backup', $result);
 }
 
 /**
@@ -1314,7 +1319,7 @@ function zinn_AdminSingleSignOn(array $params): array
  */
 function zinn_AdminLink(array $params): string
 {
-    $host = trim((string) ($params['serverhostname'] ?? '')) ?: 'api.zinndigital.com';
+    $host = trim((string) ($params['serverhostname'] ?? '')) ?: 'api.clientsitepanel.com';
     return '<p>Zinn Digital&reg; hosting API at <strong>' . htmlspecialchars($host, ENT_QUOTES)
         . '</strong>. Put your reseller API key in the <em>Password</em> field above — it is '
         . 'stored encrypted by WHMCS. Use <em>Test Connection</em> to check it reaches your '

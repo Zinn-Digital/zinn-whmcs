@@ -27,4 +27,5 @@ return [
     'status.failed' => 'Nabigo ang pag-set up',
     'status.deleting' => 'Tinatanggal',
     'status.deleted' => 'Nabura',
+    'error.unavailable' => 'Hindi iyon maisagawa sa ngayon. Pakisubukang muli sa loob ng ilang minuto, at makipag-ugnayan sa suporta kung patuloy itong mangyari.',
 ];

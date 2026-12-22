@@ -27,4 +27,5 @@ return [
     'status.failed' => 'Quraşdırma uğursuz oldu',
     'status.deleting' => 'Silinir',
     'status.deleted' => 'Silindi',
+    'error.unavailable' => 'Bunu indicə etmək mümkün olmadı. Zəhmət olmasa, bir neçə dəqiqədən sonra yenidən cəhd edin və bu hal davam edərsə, dəstək ilə əlaqə saxlayın.',
 ];

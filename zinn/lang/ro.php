@@ -27,4 +27,5 @@ return [
     'status.failed' => 'Configurarea a eșuat',
     'status.deleting' => 'În curs de ștergere',
     'status.deleted' => 'Șters',
+    'error.unavailable' => 'Această acțiune nu a putut fi efectuată acum. Vă rugăm să încercați din nou peste câteva minute și să contactați asistența dacă problema persistă.',
 ];

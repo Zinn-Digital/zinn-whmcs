@@ -27,4 +27,5 @@ return [
     'status.failed' => 'A beállítás nem sikerült',
     'status.deleting' => 'Törlés alatt',
     'status.deleted' => 'Törölve',
+    'error.unavailable' => 'Ezt most nem sikerült végrehajtani. Kérjük, próbálja meg újra néhány perc múlva, és forduljon a támogatáshoz, ha a hiba továbbra is fennáll.',
 ];
