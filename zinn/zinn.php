@@ -595,7 +595,13 @@ function zinn_TestConnection(array $params): array
         $client = Client::fromParams($params);
         $program = $client->get('/v1/reseller/program', []);
         $key = $client->get('/v1/api-keys/current', []);
-        return zinn_connectionVerdict($program, $key, zinn_neededPermissions());
+        $verdict = zinn_connectionVerdict($program, $key, zinn_neededPermissions());
+        // P7-225: WHMCS shows only a failure's text, so the update line rides a failure.
+        $notice = Client::updateNotice(Client::MODULE_VERSION, $client->latestVersion());
+        if (!$verdict['success'] && $notice !== '') {
+            $verdict['error'] .= ' ' . $notice;
+        }
+        return $verdict;
     } catch (Throwable $e) {
         return ['success' => false, 'error' => $e->getMessage()];
     }
@@ -1370,7 +1376,20 @@ function zinn_AdminServicesTabFields(array $params, ?Client $client = null): arr
             ENT_QUOTES
         );
     }
+    $fields['Zinn module'] = zinn_moduleVersionField($client ?? Client::fromParams($params));
     return $fields;
+}
+
+/**
+ * The running module release, and "a newer release is available" when there is one (P7-225).
+ *
+ * @param Client $client API client (its catalogue read never throws).
+ * @return string HTML-escaped text.
+ */
+function zinn_moduleVersionField(Client $client): string
+{
+    $notice = Client::updateNotice(Client::MODULE_VERSION, $client->latestVersion());
+    return htmlspecialchars(Client::MODULE_VERSION . ($notice === '' ? '' : ' — ' . $notice), ENT_QUOTES);
 }
 
 /**
