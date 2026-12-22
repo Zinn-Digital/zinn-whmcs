@@ -1,0 +1,18 @@
+{
+  "domain": "Domain",
+  "plan": "Plan",
+  "status": "Status",
+  "scheduledForDeletion": "Scheduled for deletion",
+  "notProvisioned": "Not set up yet",
+  "purgeCache": "Purge Cache",
+  "takeBackup": "Take Backup",
+  "status.pending": "Pending",
+  "status.provisioning": "Being set up",
+  "status.active": "Active",
+  "status.restricted": "Restricted",
+  "status.suspended": "Suspended",
+  "status.quarantined": "Quarantined",
+  "status.failed": "Setup failed",
+  "status.deleting": "Being deleted",
+  "status.deleted": "Deleted"
+}

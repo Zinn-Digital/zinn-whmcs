@@ -50,6 +50,7 @@ const ZINN_NO_PLAN_PROBLEM = 'You have no reseller plan yet, so your first order
 
 require_once __DIR__ . '/lib/Client.php';
 require_once __DIR__ . '/lib/NoPackageNotice.php';
+require_once __DIR__ . '/lib/ClientAreaLang.php';
 
 use Illuminate\Database\Capsule\Manager as Capsule;
 use Zinn\WHMCS\Client;
@@ -517,15 +518,14 @@ function zinn_recordUsage(Client $client, array $row): void
 function zinn_ClientArea(array $params): array
 {
     $site = zinn_storedSiteId($params);
+    // P7-223: every label the client reads comes from lang/<code>.php in their language.
+    $language = \Zinn\WHMCS\ClientAreaLang::language($params);
+    $t = \Zinn\WHMCS\ClientAreaLang::strings($language);
     if ($site === '') {
-        $vars = ['status' => 'not provisioned'];
+        $vars = ['t' => $t, 'status' => 'not provisioned', 'statusLabel' => $t['notProvisioned']];
         if (trim((string) ($params['configoption5'] ?? '')) === '') {
             // ⚖️ P7-211 [A267]: no package, so the client can do nothing. Say so in their
             // language, in the platform's own words, instead of an error.
-            $language = (string) ($params['clientsdetails']['language'] ?? '');
-            if ($language === '') {
-                $language = (string) ($GLOBALS['CONFIG']['Language'] ?? '');
-            }
             $vars['noPackage'] = \Zinn\WHMCS\NoPackageNotice::sentence($language);
         }
         return ['templatefile' => 'clientarea', 'vars' => $vars];
@@ -533,13 +533,16 @@ function zinn_ClientArea(array $params): array
     try {
         $row = Client::fromParams($params)->get('/v1/reseller/services/' . rawurlencode($site), []);
     } catch (Throwable $e) {
-        return ['templatefile' => 'clientarea', 'vars' => ['error' => $e->getMessage()]];
+        return ['templatefile' => 'clientarea', 'vars' => ['t' => $t, 'error' => $e->getMessage()]];
     }
+    $status = (string) ($row['status'] ?? '');
     return [
         'templatefile' => 'clientarea',
         'vars' => [
+            't' => $t,
             'domain' => (string) ($row['primary_domain'] ?? ''),
-            'status' => (string) ($row['status'] ?? ''),
+            'status' => $status,
+            'statusLabel' => \Zinn\WHMCS\ClientAreaLang::status($t, $status),
             'plan' => (string) ($row['plan_name'] ?? ''),
             'held' => !empty($row['held_by_reseller']),
             'pendingDeletionAt' => $row['pending_deletion_at'] ?? null,
@@ -1109,9 +1112,12 @@ function zinn_AdminCustomButtonArray(): array
  */
 function zinn_ClientAreaCustomButtonArray(): array
 {
+    // P7-223: WHMCS draws the KEY as the button label, so it is in the client's language.
+    // The VALUE is the function name WHMCS authorises and calls, and never changes.
+    $t = \Zinn\WHMCS\ClientAreaLang::strings(\Zinn\WHMCS\ClientAreaLang::language());
     return [
-        'Purge Cache' => 'clientPurgeCache',
-        'Take Backup' => 'clientBackup',
+        $t['purgeCache'] => 'clientPurgeCache',
+        $t['takeBackup'] => 'clientBackup',
     ];
 }
 

@@ -174,6 +174,14 @@ through WHMCS; we bill you, on your wholesale statement. An upgrade performed he
 moves entitlements and the wholesale line, and touches no card — WHMCS has already taken your
 client's money and computed its own proration.
 
+## Your clients read the panel in their own language
+
+Every word in the client-area panel and on the client buttons (Domain, Plan, Status, the
+site's status, Purge Cache, Take Backup) comes from `lang/<code>.php` in the module, in all
+the languages the platform ships. The module picks the client's own WHMCS language, then the
+language they chose for the session, then your install's default; a language it does not ship
+shows English. `lang/en.php` is the source; the other files are generated, so do not edit them.
+
 ## Sell SEO and AI products as addons
 
 Sell Zinn® SEO Autopilot, AI Visibility, SEO data tools and done-for-you SEO to your hosting
