@@ -139,20 +139,21 @@ every admin, and this credential can create and destroy a client's hosting.
 Everything below is driven by WHMCS's own controls — there are no core edits, no hooks into
 WHMCS internals, and nothing to reapply after a WHMCS upgrade.
 
-| WHMCS control                                     | What it does here                                                                                                                       |
-| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| **Create**                                        | Puts the client on the product's plan, then provisions their site on it.                                                                |
-| **Suspend / Unsuspend**                           | Driven by WHMCS's own overdue-invoice automation.                                                                                       |
-| **Terminate**                                     | Schedules deletion with a grace period, and shows the client the date.                                                                  |
-| **Change Package**                                | Upgrade or downgrade. Moves the package and, if the new product names one, the PHP version.                                             |
-| **Change Password**                               | Sets the **WordPress administrator's** password. Hidden on stacks that have no such account.                                            |
-| **Renew**                                         | Confirms the service still exists. Zinn® hosting is continuous, so there is no remote term to extend.                                   |
-| **Log in to hosting panel**                       | A one-time, single-use link, minted when it is clicked and never rendered into a page.                                                  |
-| **Admin: Sync Usage / Purge Cache / Take Backup** | On the service's admin page.                                                                                                            |
-| **Client area: Purge Cache / Take Backup**        | Safe for a client to do to their own site; neither can change what they are entitled to or billed.                                      |
-| **Service tab**                                   | Status, plan, disk, bandwidth, and **who** placed a suspension — a hold Zinn® placed is not releasable from WHMCS, and the tab says so. |
-| **Usage sync**                                    | A daily job writes disk and bandwidth back into WHMCS so overage billing works.                                                         |
-| **Import**                                        | `ListAccounts` pages to exhaustion, so an import cannot silently stop at the first page.                                                |
+| WHMCS control                                     | What it does here                                                                                                                                            |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Create**                                        | Puts the client on the product's plan, then provisions their site on it.                                                                                     |
+| **Suspend / Unsuspend**                           | Driven by WHMCS's own overdue-invoice automation.                                                                                                            |
+| **Terminate**                                     | Schedules deletion with a grace period, and shows the client the date.                                                                                       |
+| **Change Package**                                | Upgrade or downgrade. Moves the package and, if the new product names one, the PHP version.                                                                  |
+| **Change Password**                               | Sets the **WordPress administrator's** password. Hidden on stacks that have no such account.                                                                 |
+| **Renew**                                         | Confirms the service still exists. Zinn® hosting is continuous, so there is no remote term to extend.                                                        |
+| **Log in to hosting panel**                       | A one-time, single-use link, minted when it is clicked and never rendered into a page.                                                                       |
+| **Admin: Sync Usage / Purge Cache / Take Backup** | On the service's admin page.                                                                                                                                 |
+| **Client area: Purge Cache / Take Backup**        | Safe for a client to do to their own site; neither can change what they are entitled to or billed.                                                           |
+| **Service tab**                                   | Status, plan, disk, bandwidth, and **who** placed a suspension — a hold Zinn® placed is not releasable from WHMCS, and the tab says so.                      |
+| **Usage sync**                                    | A daily job writes disk and bandwidth back into WHMCS so overage billing works.                                                                              |
+| **Metrics**                                       | WHMCS graphs disk, bandwidth, the client's sites, mailboxes on the domain and CDN traffic this month. A reading we do not have is left out, never sent as 0. |
+| **Import**                                        | `ListAccounts` pages to exhaustion, so an import cannot silently stop at the first page.                                                                     |
 
 **Site status in WHMCS (P7-232).** Every status the platform can report has a fixed meaning
 here, and an unknown one is never shown as Active. On **Import** a site that is being set up

@@ -1385,6 +1385,19 @@ function zinn_MetricProvider(array $params, ?Client $client = null): array
             'unit' => 'B',
         ];
     }
+    // P7-220: exact counts from the platform's own rows; CDN traffic is null (omitted) when
+    // the site has no CDN reading this month.
+    foreach (['client_site_count' => 'sites', 'mailbox_count' => 'mailboxes'] as $field => $key) {
+        if (($row[$field] ?? null) !== null) {
+            $metrics[$key] = ['value' => (int) $row[$field], 'unit' => ''];
+        }
+    }
+    if (($row['cdn_traffic_bytes'] ?? null) !== null) {
+        $metrics['cdntraffic'] = [
+            'value' => (int) $row['cdn_traffic_bytes'],
+            'unit' => 'B',
+        ];
+    }
     return $metrics;
 }
 
