@@ -1310,14 +1310,17 @@ function zinn_AdminLink(array $params): string
  * @param array<string,mixed> $params WHMCS module parameters.
  * @return array<string,string>
  */
-function zinn_AdminServicesTabFields(array $params): array
+function zinn_AdminServicesTabFields(array $params, ?Client $client = null): array
 {
     $site = zinn_storedSiteId($params);
     if ($site === '') {
-        return ['Zinn service' => 'Not provisioned yet.'];
+        return [
+            'Zinn service' => 'Not provisioned yet.',
+            'Zinn site id' => zinn_siteIdInput(''),
+        ];
     }
     try {
-        $row = Client::fromParams($params)->get(
+        $row = ($client ?? Client::fromParams($params))->get(
             '/v1/reseller/services/' . rawurlencode($site),
             []
         );
@@ -1325,11 +1328,14 @@ function zinn_AdminServicesTabFields(array $params): array
         return ['Zinn service' => htmlspecialchars($e->getMessage(), ENT_QUOTES)];
     }
     $fields = [
-        'Zinn site id' => htmlspecialchars($site, ENT_QUOTES),
+        'Zinn site id' => zinn_siteIdInput($site),
         'Status' => htmlspecialchars(zinn_siteStatus($row['status'] ?? null)[1], ENT_QUOTES),
         'Plan' => htmlspecialchars((string) ($row['plan_name'] ?? 'none'), ENT_QUOTES),
         'Disk used' => zinn_humanBytes($row['disk_used_bytes'] ?? null),
         'Bandwidth used' => zinn_humanBytes($row['bandwidth_used_bytes'] ?? null),
+        'Sites' => zinn_count($row['client_site_count'] ?? null),
+        'Mailboxes' => zinn_count($row['mailbox_count'] ?? null),
+        'CDN traffic' => zinn_humanBytes($row['cdn_traffic_bytes'] ?? null),
     ];
     if (!empty($row['held_by_reseller'])) {
         $fields['Hold'] = 'Suspended by you (releasable from the Unsuspend button).';
@@ -1346,6 +1352,110 @@ function zinn_AdminServicesTabFields(array $params): array
         );
     }
     return $fields;
+}
+
+/**
+ * The editable "Zinn site id" box on the admin service tab (P7-220).
+ *
+ * It is how an admin re-links a service whose id was lost or imported by hand. The value
+ * is only ever stored by `zinn_AdminServicesTabFieldsSave`, which proves ownership first.
+ *
+ * @param string $site Current site id, or ''.
+ * @return string HTML input.
+ */
+function zinn_siteIdInput(string $site): string
+{
+    return '<input type="text" name="zinn_site_id" class="form-control input-400" value="'
+        . htmlspecialchars($site, ENT_QUOTES)
+        . '" placeholder="00000000-0000-0000-0000-000000000000" />';
+}
+
+/**
+ * A count for display. A null reading is "unknown", never 0.
+ *
+ * @param mixed $value Reading.
+ * @return string
+ */
+function zinn_count($value): string
+{
+    if (is_int($value) || (is_string($value) && ctype_digit($value))) {
+        return (string) (int) $value;
+    }
+    return 'unknown';
+}
+
+/**
+ * Save the admin's edit of the "Zinn site id" box.
+ *
+ * ⛔ The id is stored ONLY after `GET /v1/reseller/services/<id>` answers for THIS reseller's
+ * key. A typo, or another reseller's site, would otherwise become the service's one memory
+ * of what it bills for, and every suspend, terminate and SSO would act on the wrong site.
+ * WHMCS shows a thrown message to the admin and keeps the old value.
+ *
+ * @param array<string,mixed>      $params WHMCS module parameters.
+ * @param Client|null              $client API client (tests).
+ * @param array<string,mixed>|null $post   Submitted form (defaults to $_POST).
+ * @return void
+ */
+function zinn_AdminServicesTabFieldsSave(array $params, ?Client $client = null, ?array $post = null): void
+{
+    $post = $post ?? $_POST;
+    if (!array_key_exists('zinn_site_id', $post)) {
+        return;
+    }
+    $value = strtolower(trim((string) $post['zinn_site_id']));
+    if ($value === strtolower(zinn_storedSiteId($params))) {
+        return;
+    }
+    if ($value === '') {
+        throw new RuntimeException(
+            'The Zinn site id cannot be cleared here. Terminate the service instead.'
+        );
+    }
+    if (!zinn_isSiteId($value)) {
+        throw new RuntimeException(
+            'The Zinn site id must be a UUID, for example 01a2b3c4-0000-7000-8000-000000000000.'
+        );
+    }
+    try {
+        ($client ?? Client::fromParams($params))->get(
+            '/v1/reseller/services/' . rawurlencode($value),
+            []
+        );
+    } catch (Throwable $e) {
+        throw new RuntimeException(
+            'That site id was not saved: it is not a site your Zinn API key can manage ('
+            . $e->getMessage() . ').'
+        );
+    }
+    zinn_storeSiteId($params, $value);
+}
+
+/**
+ * WHMCS 8 custom actions: the "Log in to Zinn" button on the client's service page.
+ *
+ * Older WHMCS versions never call this; the class check keeps the file loadable there.
+ *
+ * @param array<string,mixed> $params WHMCS module parameters.
+ * @return mixed `\WHMCS\Module\Server\CustomActionCollection`, or [] without it.
+ */
+function zinn_CustomActions(array $params)
+{
+    $collection = '\WHMCS\Module\Server\CustomActionCollection';
+    $action = '\WHMCS\Module\Server\CustomAction';
+    if (!class_exists($collection) || !class_exists($action)) {
+        return [];
+    }
+    $actions = new $collection();
+    $actions->add($action::factory(
+        'zinn_sso',
+        'Log in to Zinn',
+        'zinn_ServiceSingleSignOn',
+        [$params],
+        [],
+        zinn_storedSiteId($params) !== ''
+    ));
+    return $actions;
 }
 
 /**
