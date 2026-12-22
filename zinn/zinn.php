@@ -147,6 +147,14 @@ function zinn_ConfigOptions(): array
                 . 'sells (the list shows your cost and your price). Leave empty on hosting '
                 . 'products. Billed to you at your cost; you charge your client in WHMCS.',
         ],
+        // P7-220: slot 7. Ask for an email account on the new site (`create_mailbox`). A
+        // configurable option named "Mailbox" (yes/no) lets the client choose at order and
+        // wins over this setting, the same rule as every other order choice.
+        'Mailbox' => [
+            'Type' => 'yesno',
+            'Description' => 'Create an email account on the new site. Add a yes/no '
+                . 'configurable option named "Mailbox" to let your client choose at order.',
+        ],
     ];
 }
 
@@ -206,6 +214,11 @@ function zinn_sitePayload(
     $phpVersion = zinn_orderChoice($params, 'PHP version', 'configoption4');
     if ($phpVersion !== '') {
         $payload['php_version'] = $phpVersion;
+    }
+    // ⛔ Sent only when asked: an absent field is the platform's own default (no mailbox),
+    // so an untouched product never grows a mailbox the client did not order.
+    if (zinn_isYes(zinn_orderChoice($params, 'Mailbox', 'configoption7'))) {
+        $payload['create_mailbox'] = true;
     }
     return $payload;
 }
@@ -1741,6 +1754,15 @@ function zinn_orderChoice(array $params, string $name, string $slot): string
     $options = (array) ($params['configoptions'] ?? []);
     $picked = trim((string) ($options[$name] ?? ''));
     return $picked !== '' ? $picked : trim((string) ($params[$slot] ?? ''));
+}
+
+/**
+ * A WHMCS yes/no value: a product setting saves "on", a yes/no configurable option sends its
+ * quantity ("1" or "0"). Anything else, an empty value included, is no.
+ */
+function zinn_isYes(string $value): bool
+{
+    return in_array(strtolower(trim($value)), ['on', '1', 'yes', 'true'], true);
 }
 
 /**
