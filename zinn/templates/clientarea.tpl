@@ -27,6 +27,13 @@
 					<th>{$t.status|escape}</th>
 					<td>{if $statusLabel}{$statusLabel|escape}{else}{$status|escape}{/if}</td>
 				</tr>
+				{if $cdnLabel}
+					{* P7-231: CDN on, or off and why. Hidden when it could not be read. *}
+					<tr>
+						<th>{$t.cdn|escape}</th>
+						<td>{$cdnLabel|escape}</td>
+					</tr>
+				{/if}
 				{if $pendingDeletionAt}
 					{* The platform SCHEDULES a deletion rather than destroying data at once.
 					   Showing the date is what stops a client believing their files are

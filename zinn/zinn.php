@@ -156,8 +156,34 @@ function zinn_ConfigOptions(): array
             'Description' => 'Create an email account on the new site. Add a yes/no '
                 . 'configurable option named "Mailbox" to let your client choose at order.',
         ],
+        // P7-231 (Q078, Q084, [A261], [A262]): slots 8 and 9. The CDN and DNS network a
+        // Footprint-Free site goes on, listed live by real network name. The first choice is
+        // "chosen for you" (the footprint balancer picks), never "none": a Footprint-Free
+        // site always has a CDN (Q084). Sent only on footprint_free, the one line where the
+        // platform takes a network choice; any other line ignores both slots.
+        'CDN network' => [
+            'Type' => 'text',
+            'Size' => '32',
+            'Loader' => 'zinn_LoaderCdnNetworks',
+            'SimpleMode' => true,
+            'Description' => 'Footprint-Free only. The CDN network the site goes on; empty '
+                . 'means we choose for you. A configurable option named "CDN network" lets '
+                . 'your client choose at order. Ignored on every other line.',
+        ],
+        'DNS network' => [
+            'Type' => 'text',
+            'Size' => '32',
+            'Loader' => 'zinn_LoaderDnsNetworks',
+            'SimpleMode' => true,
+            'Description' => 'Footprint-Free only. The DNS network the site\'s zone goes on; '
+                . 'empty means we choose for you. A configurable option named "DNS network" '
+                . 'lets your client choose at order. Ignored on every other line.',
+        ],
     ];
 }
+
+/** P7-231: the one product line that takes a CDN and DNS network choice at order. */
+const ZINN_NETWORK_CHOICE_LINE = 'footprint_free';
 
 /**
  * The body `POST /v1/sites` is sent for one order.
@@ -221,7 +247,39 @@ function zinn_sitePayload(
     if (zinn_isYes(zinn_orderChoice($params, 'Mailbox', 'configoption7'))) {
         $payload['create_mailbox'] = true;
     }
-    return $payload;
+    return $payload + zinn_networkChoice($params, $payload['product_line']);
+}
+
+/**
+ * P7-231: the CDN and DNS fields one order sends.
+ *
+ * ⛔ `cdn_vendor` and `dns_vendor` are a 422 on every line but Footprint-Free, so they are
+ * sent only there; an empty pick is omitted, which is "chosen for you". `cdn_tier` comes
+ * only from a configurable option named "CDN tier" (e.g. off, premium) and is never sent on
+ * Footprint-Free: that line always has its CDN (Q084), so "off" there could only refuse
+ * the order.
+ *
+ * @param array<string,mixed> $params      WHMCS module parameters.
+ * @param string              $productLine The line the site is created on.
+ * @return array<string,string>
+ */
+function zinn_networkChoice(array $params, string $productLine): array
+{
+    $out = [];
+    if ($productLine === ZINN_NETWORK_CHOICE_LINE) {
+        foreach (['cdn_vendor' => ['CDN network', 'configoption8'], 'dns_vendor' => ['DNS network', 'configoption9']] as $field => [$name, $slot]) {
+            $pick = zinn_orderChoice($params, $name, $slot);
+            if ($pick !== '') {
+                $out[$field] = $pick;
+            }
+        }
+        return $out;
+    }
+    $tier = strtolower(zinn_orderChoice($params, 'CDN tier', ''));
+    if ($tier !== '') {
+        $out['cdn_tier'] = $tier;
+    }
+    return $out;
 }
 
 /**
@@ -546,8 +604,31 @@ function zinn_ClientArea(array $params): array
             'plan' => (string) ($row['plan_name'] ?? ''),
             'held' => !empty($row['held_by_reseller']),
             'pendingDeletionAt' => $row['pending_deletion_at'] ?? null,
+            'cdnLabel' => zinn_clientCdnLabel($params, $site, $t),
         ],
     ];
+}
+
+/**
+ * P7-231: "On" or "Off: <why>" in the client's language, or '' (row hidden) when the
+ * state cannot be read: the client is never told "off" on the strength of a failed read.
+ *
+ * @param array<string,mixed>  $params WHMCS module parameters.
+ * @param string               $site   Zinn site id.
+ * @param array<string,string> $t      The client's strings.
+ */
+function zinn_clientCdnLabel(array $params, string $site, array $t, ?Client $client = null): string
+{
+    try {
+        $state = zinn_cdnState($client ?? Client::fromParams($params), $site);
+    } catch (Throwable $e) {
+        return '';
+    }
+    if ($state['on']) {
+        return $t['cdn.on'] ?? 'On';
+    }
+    return ($t['cdn.off'] ?? 'Off') . ': '
+        . ($t['cdn.reason.' . $state['reason']] ?? ($t['cdn.reason.unknown'] ?? ''));
 }
 
 /**
@@ -1381,6 +1462,16 @@ function zinn_AdminServicesTabFields(array $params, ?Client $client = null): arr
             ENT_QUOTES
         );
     }
+    // P7-231 (Q079): CDN on or off, and why when off. A failed read says so; it never
+    // reads as "off".
+    try {
+        $fields['CDN'] = htmlspecialchars(
+            zinn_cdnLine(zinn_cdnState($client ?? Client::fromParams($params), $site)),
+            ENT_QUOTES
+        );
+    } catch (Throwable $e) {
+        $fields['CDN'] = 'Could not be read: ' . htmlspecialchars($e->getMessage(), ENT_QUOTES);
+    }
     $fields['Zinn module'] = zinn_moduleVersionField($client ?? Client::fromParams($params));
     return $fields;
 }
@@ -1881,6 +1972,111 @@ function zinn_LoaderPhpVersions(array $params, ?Client $client = null): array
  * @param string $currency ISO-4217 code.
  * @return string
  */
+/**
+ * P7-231 loader: the CDN networks a Footprint-Free site can go on, by real network name
+ * ([A261], [A262]), read live from `GET /v1/sites/provider-options`. A network at capacity
+ * is already left out by the platform and comes back by itself.
+ *
+ * ⛔ The first choice is "chosen for you", never "none" (Q084).
+ *
+ * @param array<string,mixed> $params WHMCS module parameters.
+ * @return array<string,string>
+ */
+function zinn_LoaderCdnNetworks(array $params, ?Client $client = null): array
+{
+    return zinn_networkList($client ?? Client::fromParams($params), 'cdn');
+}
+
+/**
+ * P7-231 loader: the DNS networks a Footprint-Free site's zone can go on, by real name.
+ * Every network any CDN pairs with is listed; a pair that cannot work together (Cloudflare
+ * CDN needs Cloudflare DNS) is refused by the platform at order, naming the field.
+ *
+ * @param array<string,mixed> $params WHMCS module parameters.
+ * @return array<string,string>
+ */
+function zinn_LoaderDnsNetworks(array $params, ?Client $client = null): array
+{
+    return zinn_networkList($client ?? Client::fromParams($params), 'dns');
+}
+
+/**
+ * @param Client $client API client.
+ * @param string $kind   cdn or dns.
+ * @return array<string,string> code => real network name, "chosen for you" first.
+ */
+function zinn_networkList(Client $client, string $kind): array
+{
+    $options = $client->get('/v1/sites/provider-options', ['product_line' => ZINN_NETWORK_CHOICE_LINE]);
+    $labels = (array) ($options['labels'] ?? []);
+    $codes = (array) ($options[$kind]['vendors'] ?? []);
+    if ($kind === 'dns') {
+        foreach ((array) ($options['dns']['allowed_by_cdn'] ?? []) as $paired) {
+            $codes = array_merge($codes, (array) $paired);
+        }
+    }
+    $out = ['' => 'Chosen for you'];
+    foreach ($codes as $code) {
+        $code = (string) $code;
+        if ($code !== '' && !isset($out[$code])) {
+            $out[$code] = (string) ($labels[$code] ?? $code);
+        }
+    }
+    return $out;
+}
+
+/**
+ * P7-231 (Q079): the site's CDN state, read from `GET /v1/sites/{id}/cdn`.
+ *
+ * ⛔ `provider` is null on Footprint-Free (the platform never names the network in front of
+ * that line) and null when off; it is passed on as given, never guessed.
+ *
+ * @param Client $client API client.
+ * @param string $siteId Zinn site id.
+ * @return array{on:bool,tier:string,reason:string,provider:string}
+ */
+function zinn_cdnState(Client $client, string $siteId): array
+{
+    $row = $client->get('/v1/sites/' . rawurlencode($siteId) . '/cdn', []);
+    $on = (bool) ($row['enabled'] ?? false);
+    return [
+        'on' => $on,
+        'tier' => (string) ($row['tier'] ?? ''),
+        'reason' => $on ? '' : ((string) ($row['off_reason'] ?? '') ?: 'unknown'),
+        'provider' => (string) ($row['provider'] ?? ''),
+    ];
+}
+
+/**
+ * P7-231: why a CDN is off, in plain words for the admin. One entry per `off_reason` code
+ * the platform sends (a test reads the codes from the API spec).
+ */
+const ZINN_CDN_OFF_REASONS = [
+    'no_plan_yet' => 'The client has no plan with the CDN yet.',
+    'customer_chose' => 'The client chose no CDN.',
+    'partner_move' => 'A site move kept the domain behind the previous host\'s CDN.',
+    'disconnected_account' => 'The CDN account the site was on was disconnected.',
+    'preview_address' => 'The site is still on its preview address.',
+    'hosted_edge' => 'The hosting package puts its own edge in front of the site.',
+    'unknown' => 'Switched off before reasons were recorded.',
+    'awaiting_domain' => 'Switches on by itself once the site moves to its own domain.',
+    'awaiting_delegation' => 'Switches on by itself once the domain uses our nameservers.',
+];
+
+/**
+ * The admin service-tab line for a CDN state.
+ *
+ * @param array{on:bool,tier:string,reason:string,provider:string} $state
+ */
+function zinn_cdnLine(array $state): string
+{
+    if ($state['on']) {
+        $parts = array_filter(['On', ucfirst($state['tier']), $state['provider']]);
+        return implode(', ', $parts);
+    }
+    return 'Off: ' . (ZINN_CDN_OFF_REASONS[$state['reason']] ?? ZINN_CDN_OFF_REASONS['unknown']);
+}
+
 function zinn_minor(int $minor, string $currency): string
 {
     $zero = ['JPY', 'KRW', 'VND', 'CLP', 'ISK', 'HUF', 'TWD', 'UGX', 'XAF', 'XOF'];

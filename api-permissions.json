@@ -135,6 +135,16 @@
       "method": "GET",
       "path": "/v1/plugins/{}",
       "needs": []
+    },
+    {
+      "method": "GET",
+      "path": "/v1/sites/provider-options",
+      "needs": ["sites.create"]
+    },
+    {
+      "method": "GET",
+      "path": "/v1/sites/{}/cdn",
+      "needs": ["sites.view"]
     }
   ]
 }
