@@ -39,5 +39,10 @@ return [
     'cdn.reason.unknown' => 'dimatikan sebelum ini; hubungi sokongan untuk menghidupkannya',
     'cdn.reason.awaiting_domain' => 'ia diaktifkan dengan sendirinya sebaik sahaja tapak menggunakan domainnya sendiri',
     'cdn.reason.awaiting_delegation' => 'ia dihidupkan dengan sendirinya setelah domain anda menggunakan pelayan nama kami',
+    'region' => 'Rantau',
+    'regionMoving' => 'berpindah ke rantau baharu; tapak terus berfungsi semasa pemindahan',
+    'regionMoveTo' => 'Pindahkan tapak ini ke rantau lain',
+    'regionMoveButton' => 'Alih',
+    'regionMoveOff' => 'Memindahkan tapak ini ke rantau lain tidak tersedia di sini. Sila hubungi kami.',
     'error.unavailable' => 'Tindakan itu tidak dapat dilakukan sebentar tadi. Sila cuba lagi dalam beberapa minit, dan hubungi sokongan jika perkara ini berterusan.',
 ];

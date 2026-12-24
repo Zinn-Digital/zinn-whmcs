@@ -39,5 +39,10 @@ return [
     'cdn.reason.unknown' => 'slökkt fyrr; hafðu samband við aðstoð til að kveikja á því',
     'cdn.reason.awaiting_domain' => 'það kveikir á sér sjálft þegar vefsvæðið notar sitt eigið lén',
     'cdn.reason.awaiting_delegation' => 'það kveikir á sér sjálft um leið og lénið þitt notar nafnaþjónana okkar',
+    'region' => 'Svæði',
+    'regionMoving' => 'flutningur á nýtt svæði; vefsvæðið heldur áfram að virka meðan á flutningnum stendur',
+    'regionMoveTo' => 'Færðu þetta vefsvæði á annað svæði',
+    'regionMoveButton' => 'Færðu',
+    'regionMoveOff' => 'Flutningur þessa vefsvæðis á annað svæði er ekki í boði hér. Hafðu samband við okkur.',
     'error.unavailable' => 'Ekki var hægt að framkvæma þetta rétt í þessu. Reyndu aftur eftir nokkrar mínútur og hafðu samband við aðstoð ef þetta heldur áfram að gerast.',
 ];

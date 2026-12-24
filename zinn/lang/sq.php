@@ -39,5 +39,10 @@ return [
     'cdn.reason.unknown' => 'u çaktivizua më parë; kontaktoni me mbështetjen për ta aktivizuar',
     'cdn.reason.awaiting_domain' => 'aktivizohet vetvetiu sapo faqja të përdorë domain-in e vet',
     'cdn.reason.awaiting_delegation' => 'aktivizohet vetvetiu sapo domain-i juaj të përdorë serverët tanë të emrave',
+    'region' => 'Rajoni',
+    'regionMoving' => 'zhvendosja në një rajon të ri; faqja vazhdon të funksionojë gjatë zhvendosjes',
+    'regionMoveTo' => 'Zhvendoseni këtë faqe në një rajon tjetër',
+    'regionMoveButton' => 'Zhvendos',
+    'regionMoveOff' => 'Zhvendosja e kësaj faqeje në një rajon tjetër nuk ofrohet këtu. Ju lutemi na kontaktoni.',
     'error.unavailable' => 'Kjo nuk mund të kryhej tani. Ju lutemi provoni përsëri pas disa minutash dhe kontaktoni me mbështetjen nëse kjo vazhdon të ndodhë.',
 ];

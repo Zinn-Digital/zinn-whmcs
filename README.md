@@ -38,6 +38,17 @@ A provisioning module so a WHMCS shop can sell Zinn® hosting without leaving WH
    | **DNS network**                  | no       | Footprint-Free only. The DNS network the site's zone goes on, by real name; empty is **Chosen for you**. A configurable option named `DNS network` lets your client choose. A pair that cannot work together (Cloudflare CDN needs Cloudflare DNS) is refused at order, naming the field.                                                                                                                                                                                           |
    | **Free domain on annual orders** | no       | Tick to give the client their first domain free when they order this product **annually** (P7-233). Saving the product sets WHMCS's own Free Domain settings to match (`once`, `annually`): the first year is free, the renewal is charged. The name is registered through the Zinn Domains registrar module from your credit at your wholesale domain price. Untick it and the domain is sold normally; a Free Domain you set up by hand before this option existed is left alone. |
    | **Region**                       | no       | The region a new site is placed in; empty means any region. The list shows only the regions that can take a site now. A configurable option named **Region** lets your client choose at order (write each choice as `code\|Name`, for example `nbg1\|Nuremberg`). Footprint-Free has no region choice, so it is ignored there; a region with no room is refused at order, naming the regions that can take the site.                                                                |
+   | **Clients may move region**      | no       | Tick to let your client move their own site to another region from their client area. The first move of a site each 12 months is free; after that each move adds the region-move fee at your wholesale price to your Zinn statement. Your client is never charged. The **Move to** picker on the admin service tab works either way.                                                                                                                                                |
+
+   **Moving a site to another region (P7-230).** The admin service tab shows the site's region
+   and a **Move to** picker listing only the regions that can take the site now. Beside it,
+   before you act, it says what the move costs you: _Free_ (the first move of a site each 12
+   months) or _Adds <amount> to your Zinn statement_ (the region-move fee at your wholesale
+   price, in your currency). Choose a region and **Save Changes** to start it; the site keeps
+   serving during the move. Footprint-Free sites have no region choice and Magento runs in one
+   region, so those show the plain reason instead of a picker. With **Clients may move region**
+   ticked, your client sees a **Move** form in their client area; they are never charged and
+   never shown a price.
 
    **Free domain on annual orders (P7-233).** Whether your client gets a free domain is your
    choice, per product, and you pay for it at wholesale (the domain price less your reseller

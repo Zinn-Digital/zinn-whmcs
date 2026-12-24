@@ -39,5 +39,10 @@ return [
     'cdn.reason.unknown' => 'an kashe shi a baya; tuntuɓi taimako don kunna shi',
     'cdn.reason.awaiting_domain' => 'yana kunnuwa da kansa da zarar shafin ya yi amfani da nasa domain ɗin',
     'cdn.reason.awaiting_delegation' => 'yana kunnawa da kansa da zarar domain dinku ya yi amfani da sabobin sunanmu',
+    'region' => 'Yanki',
+    'regionMoving' => 'ƙaura zuwa wani sabon yanki; shafin yana ci gaba da aiki a lokacin ƙaura',
+    'regionMoveTo' => 'Matsar da wannan shafi zuwa wani yanki daban',
+    'regionMoveButton' => 'Matsar',
+    'regionMoveOff' => 'Mayar da wannan shafi zuwa wani yanki ba ya samuwa a nan. Da fatan za a tuntuɓe mu.',
     'error.unavailable' => 'Ba a iya yin hakan a yanzu ba. Da fatan za a sake gwadawa nan da \'yan mintuna, sannan a tuntuɓi taimako idan hakan ya ci gaba da faruwa.',
 ];

@@ -39,5 +39,10 @@ return [
     'cdn.reason.unknown' => 'ranije isključeno; obratite se podršci kako biste to uključili',
     'cdn.reason.awaiting_domain' => 'uključuje se samo od sebe čim web-mjesto upotrijebi vlastitu domenu',
     'cdn.reason.awaiting_delegation' => 'automatski se uključuje čim vaša domena upotrijebi naše poslužitelje naziva',
+    'region' => 'Regija',
+    'regionMoving' => 'premještanje u novu regiju; web-mjesto nastavlja raditi tijekom premještanja',
+    'regionMoveTo' => 'Premjestite ovo web-mjesto u drugu regiju',
+    'regionMoveButton' => 'Premjesti',
+    'regionMoveOff' => 'Premještanje ovog web-mjesta u drugu regiju ovdje nije dostupno. Obratite nam se.',
     'error.unavailable' => 'To trenutačno nije bilo moguće izvršiti. Pokušajte ponovno za nekoliko minuta i obratite se podršci ako se to nastavi događati.',
 ];

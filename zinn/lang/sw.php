@@ -39,5 +39,10 @@ return [
     'cdn.reason.unknown' => 'ililemazwa awali; wasiliana na usaidizi ili kuiwasha',
     'cdn.reason.awaiting_domain' => 'huwaka yenyewe pindi tu tovuti inapotumia kikoa chake chenyewe',
     'cdn.reason.awaiting_delegation' => 'huwashwa yenyewe punde tu kikoa chako kinapotumia seva zetu za majina',
+    'region' => 'Eneo',
+    'regionMoving' => 'kuhamia eneo jipya; tovuti inaendelea kufanya kazi wakati wa uhamisho',
+    'regionMoveTo' => 'Hamisha tovuti hii hadi eneo lingine',
+    'regionMoveButton' => 'Sogeza',
+    'regionMoveOff' => 'Kuhamisha tovuti hii hadi eneo jingine hakupatikani hapa. Tafadhali wasiliana nasi.',
     'error.unavailable' => 'Hiyo haikuweza kufanywa sasa hivi. Tafadhali jaribu tena baada ya dakika chache, na uwasiliane na usaidizi ikiwa itaendelea kutokea.',
 ];

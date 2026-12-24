@@ -39,5 +39,10 @@ return [
     'cdn.reason.unknown' => 'eerder uitgeschakeld; neem contact op met ondersteuning om het in te schakelen',
     'cdn.reason.awaiting_domain' => 'het wordt automatisch ingeschakeld zodra de site zijn eigen domein gebruikt',
     'cdn.reason.awaiting_delegation' => 'het schakelt zichzelf in zodra uw domein onze nameservers gebruikt',
+    'region' => 'Regio',
+    'regionMoving' => 'verhuizen naar een nieuwe regio; de site blijft werken tijdens de verhuizing',
+    'regionMoveTo' => 'Verplaats deze site naar een andere regio',
+    'regionMoveButton' => 'Verplaatsen',
+    'regionMoveOff' => 'Het verplaatsen van deze site naar een andere regio is hier niet beschikbaar. Neem contact met ons op.',
     'error.unavailable' => 'Dat kon op dit moment niet worden uitgevoerd. Probeer het over een paar minuten opnieuw en neem contact op met ondersteuning als dit blijft gebeuren.',
 ];

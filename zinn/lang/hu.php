@@ -39,5 +39,10 @@ return [
     'cdn.reason.unknown' => 'korábban kikapcsolva; a bekapcsolásához vegye fel a kapcsolatot a támogatással',
     'cdn.reason.awaiting_domain' => 'magától bekapcsol, amint a webhely a saját domainjét használja',
     'cdn.reason.awaiting_delegation' => 'automatikusan bekapcsol, amint a domain az általunk biztosított névkiszolgálókat használja',
+    'region' => 'Régió',
+    'regionMoving' => 'áthelyezés egy új régióba; a webhely az áthelyezés során is működik',
+    'regionMoveTo' => 'Helyezze át ezt a webhelyet egy másik régióba',
+    'regionMoveButton' => 'Áthelyezés',
+    'regionMoveOff' => 'A webhely másik régióba való áthelyezése itt nem érhető el. Kérjük, lépjen kapcsolatba velünk.',
     'error.unavailable' => 'Ezt most nem sikerült végrehajtani. Kérjük, próbálja meg újra néhány perc múlva, és forduljon a támogatáshoz, ha a hiba továbbra is fennáll.',
 ];

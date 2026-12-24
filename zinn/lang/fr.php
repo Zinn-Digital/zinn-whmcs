@@ -39,5 +39,10 @@ return [
     'cdn.reason.unknown' => 'désactivé précédemment ; contactez l’assistance pour l’activer',
     'cdn.reason.awaiting_domain' => 'il s’active automatiquement dès que le site utilise son propre domaine',
     'cdn.reason.awaiting_delegation' => 'il s’active de lui-même dès que votre domaine utilise nos serveurs de noms',
+    'region' => 'Région',
+    'regionMoving' => 'déplacement vers une nouvelle région ; le site continue de fonctionner pendant le déplacement',
+    'regionMoveTo' => 'Déplacer ce site vers une autre région',
+    'regionMoveButton' => 'Déplacer',
+    'regionMoveOff' => 'Le déplacement de ce site vers une autre région n’est pas disponible ici. Veuillez nous contacter.',
     'error.unavailable' => 'Cette action n’a pas pu être effectuée pour le moment. Veuillez réessayer dans quelques minutes et contacter l’assistance si le problème persiste.',
 ];

@@ -39,5 +39,10 @@ return [
     'cdn.reason.unknown' => 'hore ayaa loo damiyay; la xiriir taageero si aad u shido',
     'cdn.reason.awaiting_domain' => 'wuxuu iskii isu shidaa marka uu boggu isticmaalo domain-kiisa',
     'cdn.reason.awaiting_delegation' => 'waxay iskeed u shaqeysaa marka domain-kaagu isticmaalo magac-bixiyeyaashayada',
+    'region' => 'Gobolka',
+    'regionMoving' => 'u guurista gobol cusub; boggu wuu sii shaqaynayaa inta guuritaanku socdo',
+    'regionMoveTo' => 'U rar boggankan gobolka kale',
+    'regionMoveButton' => 'Rari',
+    'regionMoveOff' => 'U rarista boggan gobolka kale lagama heli karo halkan. Fadlan nala soo xiriir.',
     'error.unavailable' => 'Taasi lama samayn karin hadda. Fadlan isku day mar kale dhowr daqiiqo gudahood, oo la xiriir taageero haddii ay sii socoto.',
 ];

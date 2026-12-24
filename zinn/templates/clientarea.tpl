@@ -34,6 +34,13 @@
 						<td>{$cdnLabel|escape}</td>
 					</tr>
 				{/if}
+				{if $regionLabel}
+					{* P7-230: where the site runs; a move in flight says so. *}
+					<tr>
+						<th>{$t.region|escape}</th>
+						<td>{$regionLabel|escape}{if $moving} &mdash; {$t.regionMoving|escape}{/if}</td>
+					</tr>
+				{/if}
 				{if $pendingDeletionAt}
 					{* The platform SCHEDULES a deletion rather than destroying data at once.
 					   Showing the date is what stops a client believing their files are
@@ -46,5 +53,22 @@
 				{/if}
 			</tbody>
 		</table>
+		{if $moveTargets && !$moving}
+			{* P7-230: shown only when the product's "Clients may move region" is on and a
+			   move can start now. The client is never charged; the module refuses on its own
+			   if the setting is off (zinn_clientMoveRegion). *}
+			<form method="post" action="clientarea.php?action=productdetails&amp;id={$serviceId|escape}">
+				<input type="hidden" name="token" value="{$token|escape}" />
+				<input type="hidden" name="modop" value="custom" />
+				<input type="hidden" name="a" value="clientMoveRegion" />
+				<label for="zinn-region">{$t.regionMoveTo|escape}</label>
+				<select name="zinn_region" id="zinn-region" class="form-control">
+					{foreach $moveTargets as $code => $label}
+						<option value="{$code|escape}">{$label|escape}</option>
+					{/foreach}
+				</select>
+				<button type="submit" class="btn btn-default">{$t.regionMoveButton|escape}</button>
+			</form>
+		{/if}
 	{/if}
 </div>

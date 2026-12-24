@@ -39,5 +39,10 @@ return [
     'cdn.reason.unknown' => '之前已关闭；请联系支持团队以将其开启',
     'cdn.reason.awaiting_domain' => '一旦站点使用其自己的域名，它就会自动开启',
     'cdn.reason.awaiting_delegation' => '一旦您的域名使用我们的名称服务器，它就会自动开启',
+    'region' => '区域',
+    'regionMoving' => '正在迁移到新区域；站点在迁移期间仍可正常运行',
+    'regionMoveTo' => '将此站点移至另一个区域',
+    'regionMoveButton' => '移动',
+    'regionMoveOff' => '此处不支持将此站点移动到其他区域。请联系我们。',
     'error.unavailable' => '目前无法完成该操作。请在几分钟后重试，如果问题仍然存在，请联系支持团队。',
 ];

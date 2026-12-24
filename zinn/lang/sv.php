@@ -39,5 +39,10 @@ return [
     'cdn.reason.unknown' => 'stängdes av tidigare; kontakta support för att slå på det',
     'cdn.reason.awaiting_domain' => 'den aktiveras automatiskt när webbplatsen använder sin egen domän',
     'cdn.reason.awaiting_delegation' => 'den slås på automatiskt så snart er domän använder våra namnservrar',
+    'region' => 'Region',
+    'regionMoving' => 'flyttar till en ny region; webbplatsen fortsätter att fungera under flytten',
+    'regionMoveTo' => 'Flytta denna webbplats till en annan region',
+    'regionMoveButton' => 'Flytta',
+    'regionMoveOff' => 'Att flytta denna webbplats till en annan region är inte tillgängligt här. Vänligen kontakta oss.',
     'error.unavailable' => 'Det gick inte att utföra just nu. Försök igen om några minuter och kontakta support om problemet kvarstår.',
 ];

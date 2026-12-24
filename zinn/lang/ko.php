@@ -39,5 +39,10 @@ return [
     'cdn.reason.unknown' => '이전에 꺼졌습니다. 켜려면 지원팀에 문의하세요',
     'cdn.reason.awaiting_domain' => '사이트에서 자체 도메인을 사용하면 자동으로 켜집니다',
     'cdn.reason.awaiting_delegation' => '도메인이 당사의 네임서버를 사용하면 자동으로 켜집니다',
+    'region' => '지역',
+    'regionMoving' => '새 지역으로 이동 중; 이동 중에도 사이트는 계속 작동합니다',
+    'regionMoveTo' => '이 사이트를 다른 지역으로 이동',
+    'regionMoveButton' => '이동',
+    'regionMoveOff' => '이 사이트를 다른 지역으로 이전하는 기능은 여기에서 지원되지 않습니다. 당사에 문의해 주십시오.',
     'error.unavailable' => '지금은 해당 작업을 수행할 수 없습니다. 몇 분 후에 다시 시도해 보시고, 문제가 계속되면 지원팀에 문의해 주세요.',
 ];

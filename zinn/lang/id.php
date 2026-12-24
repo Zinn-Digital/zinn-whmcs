@@ -39,5 +39,10 @@ return [
     'cdn.reason.unknown' => 'dinonaktifkan sebelumnya; hubungi dukungan untuk mengaktifkannya',
     'cdn.reason.awaiting_domain' => 'ini akan aktif dengan sendirinya setelah situs menggunakan domainnya sendiri',
     'cdn.reason.awaiting_delegation' => 'fitur ini aktif secara otomatis setelah domain Anda menggunakan nameserver kami',
+    'region' => 'Wilayah',
+    'regionMoving' => 'memindahkan ke wilayah baru; situs tetap berfungsi selama pemindahan',
+    'regionMoveTo' => 'Pindahkan situs ini ke wilayah lain',
+    'regionMoveButton' => 'Pindahkan',
+    'regionMoveOff' => 'Pemindahan situs ini ke wilayah lain tidak tersedia di sini. Silakan hubungi kami.',
     'error.unavailable' => 'Tindakan tersebut tidak dapat dilakukan saat ini. Silakan coba lagi dalam beberapa menit, dan hubungi dukungan jika masalah terus berlanjut.',
 ];

@@ -39,5 +39,10 @@ return [
     'cdn.reason.unknown' => 'na-off kanina; makipag-ugnayan sa suporta para i-on ito',
     'cdn.reason.awaiting_domain' => 'kusang mag-o-on kapag ginamit na ng site ang sarili nitong domain',
     'cdn.reason.awaiting_delegation' => 'kusa itong magbubukas kapag ginamit ng iyong domain ang aming mga nameserver',
+    'region' => 'Rehiyon',
+    'regionMoving' => 'lumilipat sa isang bagong rehiyon; patuloy na gumagana ang site sa panahon ng paglipat',
+    'regionMoveTo' => 'Ilipat ang site na ito sa ibang rehiyon',
+    'regionMoveButton' => 'Ilipat',
+    'regionMoveOff' => 'Hindi available dito ang paglilipat ng site na ito sa ibang rehiyon. Mangyaring makipag-ugnayan sa amin.',
     'error.unavailable' => 'Hindi iyon maisagawa sa ngayon. Pakisubukang muli sa loob ng ilang minuto, at makipag-ugnayan sa suporta kung patuloy itong mangyari.',
 ];

@@ -39,5 +39,10 @@ return [
     'cdn.reason.unknown' => 'daha əvvəl söndürülüb; onu yandırmaq üçün dəstək ilə əlaqə saxlayın',
     'cdn.reason.awaiting_domain' => 'sayt öz domenindən istifadə etdikdən sonra avtomatik olaraq aktivləşir',
     'cdn.reason.awaiting_delegation' => 'Domeniniz bizim ad serverlərimizi istifadə etdikdən sonra o, öz-özünə aktivləşir',
+    'region' => 'Region',
+    'regionMoving' => 'yeni regiona köçürülür; köçürmə zamanı sayt işləməyə davam edir',
+    'regionMoveTo' => 'Bu saytı başqa regiona köçürün',
+    'regionMoveButton' => 'Köçürün',
+    'regionMoveOff' => 'Bu saytın başqa bir regiona köçürülməsi burada mümkün deyil. Zəhmət olmasa, bizimlə əlaqə saxlayın.',
     'error.unavailable' => 'Bunu indicə etmək mümkün olmadı. Zəhmət olmasa, bir neçə dəqiqədən sonra yenidən cəhd edin və bu hal davam edərsə, dəstək ilə əlaqə saxlayın.',
 ];

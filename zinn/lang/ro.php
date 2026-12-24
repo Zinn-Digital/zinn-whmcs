@@ -39,5 +39,10 @@ return [
     'cdn.reason.unknown' => 'dezactivat anterior; contactați asistența pentru a-l activa',
     'cdn.reason.awaiting_domain' => 'se activează de la sine de îndată ce site-ul își folosește propriul domeniu',
     'cdn.reason.awaiting_delegation' => 'se activează de la sine odată ce domeniul dumneavoastră folosește serverele noastre de nume',
+    'region' => 'Regiune',
+    'regionMoving' => 'mutare într-o regiune nouă; site-ul continuă să funcționeze în timpul mutării',
+    'regionMoveTo' => 'Mutați acest site în altă regiune',
+    'regionMoveButton' => 'Mutare',
+    'regionMoveOff' => 'Mutarea acestui site într-o altă regiune nu este disponibilă aici. Vă rugăm să ne contactați.',
     'error.unavailable' => 'Această acțiune nu a putut fi efectuată acum. Vă rugăm să încercați din nou peste câteva minute și să contactați asistența dacă problema persistă.',
 ];

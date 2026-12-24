@@ -39,5 +39,10 @@ return [
     'cdn.reason.unknown' => 'desativado anteriormente; entre em contato com o suporte para ativá-lo',
     'cdn.reason.awaiting_domain' => 'ele é ativado automaticamente assim que o site usa seu próprio domínio',
     'cdn.reason.awaiting_delegation' => 'ele é ativado automaticamente assim que o seu domínio usar nossos servidores de nomes',
+    'region' => 'Região',
+    'regionMoving' => 'mudando para uma nova região; o site continua funcionando durante a mudança',
+    'regionMoveTo' => 'Mova este site para outra região',
+    'regionMoveButton' => 'Mover',
+    'regionMoveOff' => 'Mover este site para outra região não está disponível aqui. Entre em contato conosco.',
     'error.unavailable' => 'Não foi possível realizar essa ação no momento. Tente novamente em alguns minutos e entre em contato com o suporte se o problema continuar.',
 ];

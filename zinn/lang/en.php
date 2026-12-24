@@ -45,5 +45,10 @@ return [
     'cdn.reason.unknown' => 'switched off earlier; contact support to switch it on',
     'cdn.reason.awaiting_domain' => 'it switches on by itself once the site uses its own domain',
     'cdn.reason.awaiting_delegation' => 'it switches on by itself once your domain uses our nameservers',
+    'region' => 'Region',
+    'regionMoving' => 'moving to a new region; the site keeps working during the move',
+    'regionMoveTo' => 'Move this site to another region',
+    'regionMoveButton' => 'Move',
+    'regionMoveOff' => 'Moving this site to another region is not available here. Please contact us.',
     'error.unavailable' => 'That could not be done just now. Please try again in a few minutes, and contact support if it keeps happening.',
 ];

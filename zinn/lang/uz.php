@@ -39,5 +39,10 @@ return [
     'cdn.reason.unknown' => 'oldinroq oʻchirib qoʻyilgan; uni yoqish uchun qoʻllab-quvvatlash bilan bogʻlaning',
     'cdn.reason.awaiting_domain' => 'sayt oʻz domenidan foydalangandan soʻng u oʻz-oʻzidan yoqiladi',
     'cdn.reason.awaiting_delegation' => 'domeningiz bizning nom serverlarimizdan foydalanishi bilanoq u oʻz-oʻzidan yoqiladi',
+    'region' => 'Mintaqa',
+    'regionMoving' => 'yangi mintaqaga koʻchirilmoqda; koʻchirish vaqtida sayt ishlashda davom etadi',
+    'regionMoveTo' => 'Ushbu saytni boshqa mintaqaga koʻchiring',
+    'regionMoveButton' => 'Koʻchirish',
+    'regionMoveOff' => 'Ushbu saytni boshqa mintaqaga koʻchirish bu yerda mavjud emas. Iltimos, biz bilan bogʻlaning.',
     'error.unavailable' => 'Buni hozir bajarib boʻlmadi. Iltimos, bir necha daqiqadan soʻng qayta urinib koʻring va agar bu holat takrorlanaversa, qoʻllab-quvvatlash bilan bogʻlaning.',
 ];

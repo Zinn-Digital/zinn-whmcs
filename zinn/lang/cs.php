@@ -39,5 +39,10 @@ return [
     'cdn.reason.unknown' => 'dříve vypnuto; pro zapnutí kontaktujte podporu',
     'cdn.reason.awaiting_domain' => 'zapne se samo, jakmile web použije vlastní doménu',
     'cdn.reason.awaiting_delegation' => 'jakmile vaše doména použije naše jmenné servery, zapne se samo',
+    'region' => 'Oblast',
+    'regionMoving' => 'přesun do nové oblasti; web funguje i během přesunu',
+    'regionMoveTo' => 'Přesuňte tento web do jiné oblasti',
+    'regionMoveButton' => 'Přesunout',
+    'regionMoveOff' => 'Přesun tohoto webu do jiné oblasti zde není k dispozici. Kontaktujte nás prosím.',
     'error.unavailable' => 'Tuto akci se právě teď nepodařilo provést. Zkuste to prosím znovu za několik minut, a pokud to bude pokračovat, kontaktujte podporu.',
 ];

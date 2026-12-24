@@ -199,6 +199,17 @@ function zinn_ConfigOptions(): array
                 . 'configurable option named "Region" lets your client choose at order. '
                 . 'Footprint-Free has no region choice, so it is ignored there.',
         ],
+        // P7-230 (Q055 [A208]): a client may move their own site only if the reseller says so,
+        // because the reseller pays: one free move per site every 12 months, then the move fee
+        // at the reseller's wholesale price on its statement. The admin "Move to" picker on the
+        // service tab works either way and states the charge first.
+        'Clients may move region' => [
+            'Type' => 'yesno',
+            'Description' => 'Let the client move their site to another region from their client '
+                . 'area. The first move each 12 months is free; after that each move adds the '
+                . 'region-move fee at your wholesale price to your Zinn statement. Your client is '
+                . 'never charged.',
+        ],
     ];
 }
 
@@ -641,7 +652,8 @@ function zinn_ClientArea(array $params): array
     $status = (string) ($row['status'] ?? '');
     return [
         'templatefile' => 'clientarea',
-        'vars' => [
+        'vars' => zinn_clientRegionVars($params, $site) + [
+            'serviceId' => (int) ($params['serviceid'] ?? 0),
             't' => $t,
             'domain' => (string) ($row['primary_domain'] ?? ''),
             'status' => $status,
@@ -1265,7 +1277,248 @@ function zinn_ClientAreaCustomButtonArray(): array
  */
 function zinn_ClientAreaAllowedFunctions(): array
 {
-    return zinn_ClientAreaCustomButtonArray();
+    // P7-230: the region move is a FORM in the client-area panel (it carries the city), not a
+    // drawn button, so it is allowed here and not listed above. It refuses itself unless the
+    // product's "Clients may move region" is on (zinn_clientMoveRegion).
+    return zinn_ClientAreaCustomButtonArray() + ['moveRegion' => 'clientMoveRegion'];
+}
+
+/** P7-230: the product slot that lets a client move their own site's region. */
+const ZINN_CLIENT_MOVE_SLOT = 'configoption12';
+
+/**
+ * P7-230: whether this product lets the client move their own site to another region.
+ *
+ * @param array<string,mixed> $params WHMCS module parameters.
+ */
+function zinn_clientsMayMoveRegion(array $params): bool
+{
+    return zinn_isYes((string) ($params[ZINN_CLIENT_MOVE_SLOT] ?? ''));
+}
+
+/**
+ * P7-230: city names for region codes, from the public catalogue. A failed read falls back
+ * to the codes themselves (never an error: a label is not worth refusing a page for).
+ *
+ * @param array<string,mixed> $params WHMCS module parameters.
+ * @return array<string,string> code => "City (CC)".
+ */
+function zinn_regionNames(array $params, ?Client $client = null): array
+{
+    try {
+        $names = zinn_LoaderRegions($params, $client);
+    } catch (Throwable $e) {
+        return [];
+    }
+    unset($names['']);
+    return $names;
+}
+
+/**
+ * P7-230: what the NEXT move of this site costs the reseller, in plain words, BEFORE the
+ * click (Q055 [A208]: one free move per site every 12 months, then the move fee at the
+ * reseller's wholesale price on its statement; the client is never charged).
+ *
+ * @param array<string,mixed> $fee `fee` from `GET /v1/sites/{id}/region-move`.
+ */
+function zinn_regionMoveFeeLine(array $fee): string
+{
+    if (!empty($fee['free'])) {
+        return 'Free: the first move of this site in 12 months.';
+    }
+    $amount = $fee['reseller_amount_minor'] ?? null;
+    $currency = (string) ($fee['reseller_currency'] ?? '');
+    if (($fee['payer'] ?? '') === 'reseller') {
+        $what = is_int($amount) && $currency !== ''
+            ? zinn_minor($amount, $currency)
+            : 'the region-move fee at your wholesale price';
+        return 'Adds ' . $what . ' to your Zinn statement. Your client is not charged.';
+    }
+    $amount = $fee['amount_minor'] ?? null;
+    $currency = (string) ($fee['currency'] ?? '');
+    return is_int($amount) && $currency !== ''
+        ? 'Charged to the site\'s account: ' . zinn_minor($amount, $currency) . '.'
+        : 'Charged at the region-move price.';
+}
+
+/**
+ * P7-230: why a move cannot start now, in plain words; '' when it can.
+ *
+ * @param array<string,mixed> $state `GET /v1/sites/{id}/region-move`.
+ */
+function zinn_regionMoveBlocked(array $state): string
+{
+    $reason = (string) ($state['blocked_reason'] ?? '');
+    $sentences = [
+        'no_region_choice' => 'This site has no region choice: Footprint-Free sites have none, '
+            . 'and Magento and other single-region plans run in one region only.',
+        'move_in_progress' => 'A move of this site is already in progress.',
+        'not_offered' => 'Region moves are not offered on your account yet.',
+    ];
+    if ($reason === '') {
+        return '';
+    }
+    return $sentences[$reason] ?? ('A move cannot start now (' . $reason . ').');
+}
+
+/**
+ * P7-230: the cities this site can move to now, code => label.
+ *
+ * @param array<string,mixed>  $state `GET /v1/sites/{id}/region-move`.
+ * @param array<string,string> $names code => label.
+ * @return array<string,string>
+ */
+function zinn_regionMoveTargets(array $state, array $names): array
+{
+    $out = [];
+    foreach ((array) ($state['regions'] ?? []) as $row) {
+        $code = strtolower(trim((string) ($row['code'] ?? '')));
+        if ($code === '' || empty($row['available'])) {
+            continue;
+        }
+        $country = strtoupper(trim((string) ($row['country'] ?? '')));
+        $out[$code] = $names[$code] ?? ($country !== '' ? $code . ' (' . $country . ')' : $code);
+    }
+    return $out;
+}
+
+/**
+ * P7-230: start a move of this service's site to `$region`. The engine checks the city, the
+ * free move and the payer again; a refusal comes back as its plain sentence.
+ *
+ * ⛔ The Idempotency-Key names the service, both cities and the hour: a double click (or a
+ * WHMCS retry) cannot start or bill a second move; a deliberate move later is a new key.
+ *
+ * @param array<string,mixed> $params WHMCS module parameters.
+ * @return array<string,mixed> The move the engine started.
+ */
+function zinn_startRegionMove(array $params, string $region, ?Client $client = null): array
+{
+    $site = zinn_requireSiteId($params);
+    $region = strtolower(trim($region));
+    if ($region === '' || !preg_match('/^[a-z0-9-]{1,32}$/', $region)) {
+        throw new RuntimeException('Choose a region to move to.');
+    }
+    $client = $client ?? Client::fromParams($params);
+    $state = $client->get('/v1/sites/' . rawurlencode($site) . '/region-move', []);
+    $blocked = zinn_regionMoveBlocked($state);
+    if ($blocked !== '') {
+        throw new RuntimeException($blocked);
+    }
+    if (!array_key_exists($region, zinn_regionMoveTargets($state, []))) {
+        throw new RuntimeException('That region cannot take this site now; choose another.');
+    }
+    $from = strtolower((string) ($state['current_region'] ?? ''));
+    return $client->post(
+        '/v1/sites/' . rawurlencode($site) . '/region-move',
+        ['region' => $region],
+        'whmcs-region-move-' . $site . '-' . $from . '-' . $region . '-' . gmdate('YmdH')
+    );
+}
+
+/**
+ * P7-230: the admin's "Region" rows on the service tab: where the site is, a move in
+ * flight, and the "Move to" picker with what the move will cost stated beside it.
+ *
+ * @param array<string,mixed> $params WHMCS module parameters.
+ * @return array<string,string> label => HTML.
+ */
+function zinn_regionMoveAdminFields(array $params, string $site, Client $client): array
+{
+    try {
+        $state = $client->get('/v1/sites/' . rawurlencode($site) . '/region-move', []);
+    } catch (Throwable $e) {
+        return ['Region' => 'Could not be read: ' . htmlspecialchars($e->getMessage(), ENT_QUOTES)];
+    }
+    $names = zinn_regionNames($params, $client);
+    $here = strtolower((string) ($state['current_region'] ?? ''));
+    $fields = ['Region' => htmlspecialchars($names[$here] ?? ($here !== '' ? $here : 'unknown'), ENT_QUOTES)];
+    $move = $state['active_move'] ?? null;
+    if (is_array($move)) {
+        $to = strtolower((string) ($move['target_region'] ?? ''));
+        $fields['Region move'] = htmlspecialchars(
+            'Moving to ' . ($names[$to] ?? $to) . ' (' . (string) ($move['status'] ?? '') . ', step '
+            . (int) ($move['steps_done'] ?? 0) . ' of ' . (int) ($move['steps_total'] ?? 0) . ').',
+            ENT_QUOTES
+        );
+    }
+    $blocked = zinn_regionMoveBlocked($state);
+    $targets = zinn_regionMoveTargets($state, $names);
+    if ($blocked !== '' || $targets === []) {
+        $fields['Move to'] = htmlspecialchars(
+            $blocked !== '' ? $blocked : 'No other region can take this site now.',
+            ENT_QUOTES
+        );
+        return $fields;
+    }
+    $select = '<select name="zinn_move_region" class="form-control select-inline">'
+        . '<option value="">' . htmlspecialchars('Do not move', ENT_QUOTES) . '</option>';
+    foreach ($targets as $code => $label) {
+        $select .= '<option value="' . htmlspecialchars($code, ENT_QUOTES) . '">'
+            . htmlspecialchars($label, ENT_QUOTES) . '</option>';
+    }
+    $select .= '</select> ';
+    $fields['Move to'] = $select . htmlspecialchars(
+        zinn_regionMoveFeeLine((array) ($state['fee'] ?? []))
+        . ' Choose a region and Save Changes to start the move; the site keeps serving.',
+        ENT_QUOTES
+    );
+    return $fields;
+}
+
+/**
+ * P7-230: the client-area "Move region" form, posted with the city the client chose.
+ *
+ * Refused unless the product's "Clients may move region" is on. The client never sees a
+ * price: a client of a reseller is never charged for a move, the reseller is billed at
+ * wholesale (which the reseller accepted by switching this on).
+ *
+ * @param array<string,mixed>      $params WHMCS module parameters.
+ * @param array<string,mixed>|null $post   The posted form (tests), else `$_POST`.
+ * @return string 'success' or a plain sentence in the client's language.
+ */
+function zinn_clientMoveRegion(array $params, ?Client $client = null, ?array $post = null): string
+{
+    $t = \Zinn\WHMCS\ClientAreaLang::strings(\Zinn\WHMCS\ClientAreaLang::language($params));
+    if (!zinn_clientsMayMoveRegion($params)) {
+        return $t['regionMoveOff'];
+    }
+    $post = $post ?? $_POST;
+    try {
+        zinn_startRegionMove($params, (string) ($post['zinn_region'] ?? ''), $client);
+        return 'success';
+    } catch (Throwable $e) {
+        return \Zinn\WHMCS\ClientAreaLang::clientError($params, 'MoveRegion', $e->getMessage());
+    }
+}
+
+/**
+ * P7-230: the client-area region rows: where the site is, and (when the product allows it)
+ * the cities it can move to now. Empty when the state cannot be read: the panel then simply
+ * has no region row.
+ *
+ * @param array<string,mixed> $params WHMCS module parameters.
+ * @return array{regionLabel:string,moving:bool,moveTargets:array<string,string>}
+ */
+function zinn_clientRegionVars(array $params, string $site, ?Client $client = null): array
+{
+    $none = ['regionLabel' => '', 'moving' => false, 'moveTargets' => []];
+    try {
+        $client = $client ?? Client::fromParams($params);
+        $state = $client->get('/v1/sites/' . rawurlencode($site) . '/region-move', []);
+    } catch (Throwable $e) {
+        return $none;
+    }
+    $names = zinn_regionNames($params, $client);
+    $here = strtolower((string) ($state['current_region'] ?? ''));
+    $targets = zinn_clientsMayMoveRegion($params) && zinn_regionMoveBlocked($state) === ''
+        ? zinn_regionMoveTargets($state, $names)
+        : [];
+    return [
+        'regionLabel' => $here === '' ? '' : ($names[$here] ?? $here),
+        'moving' => is_array($state['active_move'] ?? null),
+        'moveTargets' => $targets,
+    ];
 }
 
 /**
@@ -1517,6 +1770,8 @@ function zinn_AdminServicesTabFields(array $params, ?Client $client = null): arr
     } catch (Throwable $e) {
         $fields['CDN'] = 'Could not be read: ' . htmlspecialchars($e->getMessage(), ENT_QUOTES);
     }
+    // P7-230: the region, a move in flight, and the "Move to" picker with its charge stated.
+    $fields += zinn_regionMoveAdminFields($params, $site, $client ?? Client::fromParams($params));
     $fields['Zinn module'] = zinn_moduleVersionField($client ?? Client::fromParams($params));
     return $fields;
 }
@@ -1579,6 +1834,12 @@ function zinn_count($value): string
 function zinn_AdminServicesTabFieldsSave(array $params, ?Client $client = null, ?array $post = null): void
 {
     $post = $post ?? $_POST;
+    // P7-230: a city chosen in "Move to" starts the move on Save (its charge was stated
+    // beside the picker). "Do not move" posts '' and does nothing.
+    $move = trim((string) ($post['zinn_move_region'] ?? ''));
+    if ($move !== '') {
+        zinn_startRegionMove($params, $move, $client);
+    }
     if (!array_key_exists('zinn_site_id', $post)) {
         return;
     }

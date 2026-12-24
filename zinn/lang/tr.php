@@ -39,5 +39,10 @@ return [
     'cdn.reason.unknown' => 'daha önce kapatıldı; açmak için destek ile iletişime geçin',
     'cdn.reason.awaiting_domain' => 'site kendi alan adını kullandığında otomatik olarak açılır',
     'cdn.reason.awaiting_delegation' => 'alan adınız bizim ad sunucularımızı kullandığında otomatik olarak açılır',
+    'region' => 'Bölge',
+    'regionMoving' => 'yeni bir bölgeye taşınıyor; site taşıma sırasında çalışmaya devam eder',
+    'regionMoveTo' => 'Bu siteyi başka bir bölgeye taşıyın',
+    'regionMoveButton' => 'Taşı',
+    'regionMoveOff' => 'Bu sitenin başka bir bölgeye taşınması burada mevcut değildir. Lütfen bizimle iletişime geçin.',
     'error.unavailable' => 'Bu işlem şu anda gerçekleştirilemedi. Lütfen birkaç dakika sonra tekrar deneyin ve sorun devam ederse destek ile iletişime geçin.',
 ];

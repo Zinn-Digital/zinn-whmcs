@@ -39,5 +39,10 @@ return [
     'cdn.reason.unknown' => 'ti pa tẹ́lẹ̀; kàn sí ìtìlẹ́yìn láti tan án',
     'cdn.reason.awaiting_domain' => 'ó máa ń tan fúnra rẹ̀ ní kété tí ojú-òpó náà bá ti lo ààyè tirẹ̀',
     'cdn.reason.awaiting_delegation' => 'o ma ń tan fúnra rẹ̀ ní kété tí ààyè rẹ bá lo àwọn olupin orúkọ wa',
+    'region' => 'Agbègbè',
+    'regionMoving' => 'ń lọ sí agbègbè tuntun kan; ojú-òpó náà ń tẹ̀síwájú láti ṣiṣẹ́ nígbà ìgbéraga náà',
+    'regionMoveTo' => 'Gbe ojú-òpó yìí lọ sí agbègbè míràn',
+    'regionMoveButton' => 'Gbé lọ',
+    'regionMoveOff' => 'Gbigbe ojú-òpó yìí lọ sí agbègbè míràn kò sí níhìn-ín. Jọ̀wọ́ kàn sí wa.',
     'error.unavailable' => 'Kò ṣeé ṣe láti ṣe ìyẹn ní báyìí. Jọ̀wọ́ gbìyànjú lẹ́ẹ̀kan sí i ní ìṣẹ́jú díẹ̀, kí o sì kàn sí ìtìlẹ́yìn tí ó bá ń bá a lọ.',
 ];

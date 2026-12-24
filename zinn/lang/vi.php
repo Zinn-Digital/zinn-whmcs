@@ -39,5 +39,10 @@ return [
     'cdn.reason.unknown' => 'đã tắt trước đó; hãy liên hệ với bộ phận hỗ trợ để bật lại',
     'cdn.reason.awaiting_domain' => 'nó sẽ tự động bật khi trang web sử dụng tên miền riêng của nó',
     'cdn.reason.awaiting_delegation' => 'tính năng này sẽ tự động bật khi tên miền của bạn sử dụng máy chủ tên miền của chúng tôi',
+    'region' => 'Khu vực',
+    'regionMoving' => 'đang chuyển sang một khu vực mới; trang web vẫn tiếp tục hoạt động trong quá trình di chuyển',
+    'regionMoveTo' => 'Di chuyển trang web này sang một khu vực khác',
+    'regionMoveButton' => 'Di chuyển',
+    'regionMoveOff' => 'Việc chuyển trang web này sang khu vực khác không khả dụng ở đây. Vui lòng liên hệ với chúng tôi.',
     'error.unavailable' => 'Hiện tại không thể thực hiện thao tác đó. Vui lòng thử lại sau vài phút và liên hệ với bộ phận hỗ trợ nếu sự cố vẫn tiếp diễn.',
 ];

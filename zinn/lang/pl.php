@@ -39,5 +39,10 @@ return [
     'cdn.reason.unknown' => 'wyłączono wcześniej; skontaktuj się ze wsparciem, aby to włączyć',
     'cdn.reason.awaiting_domain' => 'włącza się automatycznie, gdy tylko witryna zacznie korzystać z własnej domeny',
     'cdn.reason.awaiting_delegation' => 'włącza się automatycznie, gdy tylko twoja domena zacznie używać naszych serwerów nazw',
+    'region' => 'Region',
+    'regionMoving' => 'przenoszenie do nowego regionu; witryna działa nieprzerwanie podczas przenoszenia',
+    'regionMoveTo' => 'Przenieś tę witrynę do innego regionu',
+    'regionMoveButton' => 'Przenieś',
+    'regionMoveOff' => 'Przeniesienie tej witryny do innego regionu nie jest tutaj dostępne. Prosimy o kontakt.',
     'error.unavailable' => 'Nie udało się tego teraz wykonać. Proszę spróbować ponownie za kilka minut i skontaktować się ze wsparciem, jeśli problem będzie się powtarzał.',
 ];

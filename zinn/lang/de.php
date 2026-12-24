@@ -39,5 +39,10 @@ return [
     'cdn.reason.unknown' => 'zuvor ausgeschaltet; kontaktieren Sie den Support, um es einzuschalten',
     'cdn.reason.awaiting_domain' => 'es schaltet sich von selbst ein, sobald die Website ihre eigene Domain verwendet',
     'cdn.reason.awaiting_delegation' => 'Es schaltet sich automatisch ein, sobald Ihre Domain unsere Nameserver verwendet',
+    'region' => 'Region',
+    'regionMoving' => 'Umzug in eine neue Region; die Website bleibt während des Umzugs in Betrieb',
+    'regionMoveTo' => 'Verschieben Sie diese Website in eine andere Region',
+    'regionMoveButton' => 'Verschieben',
+    'regionMoveOff' => 'Das Verschieben dieser Website in eine andere Region ist hier nicht verfügbar. Bitte kontaktieren Sie uns.',
     'error.unavailable' => 'Das konnte gerade nicht durchgeführt werden. Bitte versuchen Sie es in wenigen Minuten erneut und kontaktieren Sie den Support, falls das Problem weiterhin besteht.',
 ];
