@@ -179,6 +179,26 @@ function zinn_ConfigOptions(): array
                 . 'empty means we choose for you. A configurable option named "DNS network" '
                 . 'lets your client choose at order. Ignored on every other line.',
         ],
+        // P7-233 (owner A207/A243): the included free domain is the RESELLER's choice, per
+        // product. Saving the product copies it onto WHMCS's own Free Domain settings
+        // (hooks.php, lib/FreeDomain.php): first period free on annual orders, renewals charged.
+        // The name is registered through the Zinn Domains registrar at your wholesale price.
+        'Free domain on annual orders' => [
+            'Type' => 'yesno',
+            'Description' => 'Give the client their first domain free when they order this '
+                . 'product annually. You pay for it at your wholesale domain price. Saving '
+                . 'the product sets WHMCS\'s own Free Domain settings to match.',
+        ],
+        // P7-230 (Q055/Q056): the region a new site is placed in. Empty is "any region".
+        'Region' => [
+            'Type' => 'text',
+            'Size' => '32',
+            'Loader' => 'zinn_LoaderRegions',
+            'SimpleMode' => true,
+            'Description' => 'The region a new site is placed in; empty means any region. A '
+                . 'configurable option named "Region" lets your client choose at order. '
+                . 'Footprint-Free has no region choice, so it is ignored there.',
+        ],
     ];
 }
 
@@ -247,7 +267,32 @@ function zinn_sitePayload(
     if (zinn_isYes(zinn_orderChoice($params, 'Mailbox', 'configoption7'))) {
         $payload['create_mailbox'] = true;
     }
-    return $payload + zinn_networkChoice($params, $payload['product_line']);
+    return $payload + zinn_networkChoice($params, $payload['product_line'])
+        + zinn_regionChoice($params, $payload['product_line']);
+}
+
+/**
+ * P7-230: the `region` one order sends.
+ *
+ * Footprint-Free has no region choice (Q056), so nothing is sent there and the order is
+ * never refused for a stale pick. An empty pick is omitted: "any region". A region with no
+ * room today (or a line that runs in one region only, Magento) is refused by the platform at
+ * order with `REGION_UNAVAILABLE`, naming the regions that can take the site.
+ *
+ * A configurable option may be written "code|Name" (WHMCS's own convention), so only the
+ * part before the bar is sent.
+ *
+ * @param array<string,mixed> $params      WHMCS module parameters.
+ * @param string              $productLine The line the site is created on.
+ * @return array<string,string>
+ */
+function zinn_regionChoice(array $params, string $productLine): array
+{
+    if ($productLine === ZINN_NETWORK_CHOICE_LINE) {
+        return [];
+    }
+    $pick = strtolower(trim(explode('|', zinn_orderChoice($params, 'Region', 'configoption11'))[0]));
+    return $pick === '' ? [] : ['region' => $pick];
 }
 
 /**
@@ -1998,6 +2043,32 @@ function zinn_LoaderCdnNetworks(array $params, ?Client $client = null): array
 function zinn_LoaderDnsNetworks(array $params, ?Client $client = null): array
 {
     return zinn_networkList($client ?? Client::fromParams($params), 'dns');
+}
+
+/**
+ * P7-230 loader: the regions that can take a new site now (`listHostingRegions`), narrowed to
+ * the product's line when it is set, "Any region" first. Derived from the servers we run,
+ * never a typed list: a region with no room today is absent.
+ *
+ * @param array<string,mixed> $params WHMCS module parameters.
+ * @return array<string,string> code => "City (CC)".
+ */
+function zinn_LoaderRegions(array $params, ?Client $client = null): array
+{
+    $client = $client ?? Client::fromParams($params);
+    $line = trim((string) ($params['configoption1'] ?? ''));
+    $rows = $client->get('/v1/catalog/app/regions', $line !== '' ? ['product_line' => $line] : []);
+    $out = ['' => 'Any region'];
+    foreach ((array) ($rows['data'] ?? []) as $row) {
+        $code = strtolower(trim((string) ($row['code'] ?? '')));
+        if ($code === '' || ($row['available'] ?? true) === false) {
+            continue;
+        }
+        $city = trim((string) ($row['city'] ?? '')) ?: $code;
+        $country = strtoupper(trim((string) ($row['country'] ?? '')));
+        $out[$code] = $country !== '' ? $city . ' (' . $country . ')' : $city;
+    }
+    return $out;
 }
 
 /**
