@@ -210,7 +210,48 @@ function zinn_ConfigOptions(): array
                 . 'region-move fee at your wholesale price to your Zinn statement. Your client is '
                 . 'never charged.',
         ],
+        // P7-221: which client-area panels this product's clients see. One text slot rather
+        // than a yes/no per panel, so a panel added later needs no new slot and an existing
+        // product keeps showing every panel until the reseller narrows it.
+        'Client area panels' => [
+            'Type' => 'text',
+            'Size' => '40',
+            'Default' => implode(',', ZINN_CLIENT_PANELS),
+            'Description' => 'The panels your client sees on this product, comma separated: '
+                . implode(', ', ZINN_CLIENT_PANELS) . '. Empty shows them all; "none" hides '
+                . 'them all. backups lists the site\'s backups and lets the client restore and '
+                . 'download one; ssl shows the certificate and lets the client re-issue it.',
+        ],
     ];
+}
+
+/** P7-221: the client-area panels a product can show, in the order they are drawn. */
+const ZINN_CLIENT_PANELS = ['backups', 'ssl'];
+
+/** P7-221: the product slot naming the client-area panels ('Client area panels'). */
+const ZINN_CLIENT_PANELS_SLOT = 'configoption13';
+
+/**
+ * P7-221: the client-area panels this product shows. Empty means all (a product made before
+ * the setting existed keeps every panel); "none" means none; unknown words are ignored.
+ *
+ * @param array<string,mixed> $params WHMCS module parameters.
+ * @return array<int,string>
+ */
+function zinn_clientPanels(array $params): array
+{
+    $raw = strtolower(trim((string) ($params[ZINN_CLIENT_PANELS_SLOT] ?? '')));
+    if ($raw === '') {
+        return ZINN_CLIENT_PANELS;
+    }
+    $asked = array_map('trim', explode(',', $raw));
+    return array_values(array_filter(ZINN_CLIENT_PANELS, static fn ($p) => in_array($p, $asked, true)));
+}
+
+/** P7-221: whether one client-area panel is on for this product. */
+function zinn_clientPanelOn(array $params, string $panel): bool
+{
+    return in_array($panel, zinn_clientPanels($params), true);
 }
 
 /** P7-231: the one product line that takes a CDN and DNS network choice at order. */
@@ -662,7 +703,7 @@ function zinn_ClientArea(array $params): array
             'held' => !empty($row['held_by_reseller']),
             'pendingDeletionAt' => $row['pending_deletion_at'] ?? null,
             'cdnLabel' => zinn_clientCdnLabel($params, $site, $t),
-        ],
+        ] + zinn_clientPanelVars($params, $site, $t),
     ];
 }
 
@@ -1280,7 +1321,14 @@ function zinn_ClientAreaAllowedFunctions(): array
     // P7-230: the region move is a FORM in the client-area panel (it carries the city), not a
     // drawn button, so it is allowed here and not listed above. It refuses itself unless the
     // product's "Clients may move region" is on (zinn_clientMoveRegion).
-    return zinn_ClientAreaCustomButtonArray() + ['moveRegion' => 'clientMoveRegion'];
+    // P7-221: the backup and certificate panels are forms too (they carry a backup id or sit
+    // beside the certificate row), and each refuses itself when its panel is off.
+    return zinn_ClientAreaCustomButtonArray() + [
+        'moveRegion' => 'clientMoveRegion',
+        'restoreBackup' => 'clientRestoreBackup',
+        'downloadBackup' => 'clientDownloadBackup',
+        'reissueCertificate' => 'clientReissueCertificate',
+    ];
 }
 
 /** P7-230: the product slot that lets a client move their own site's region. */
@@ -1609,6 +1657,187 @@ function zinn_clientBackup(array $params, ?Client $client = null): string
     // P7-224: as zinn_clientPurgeCache: raw error to the module log, a plain sentence to the client.
     $result = zinn_takeBackup($params, $client);
     return $result === 'success' ? $result : \Zinn\WHMCS\ClientAreaLang::clientError($params, 'Backup', $result);
+}
+
+/**
+ * P7-221: the client-area panel data (backups, certificate) for the panels the product shows.
+ *
+ * ⛔ A panel whose read fails is HIDDEN (null), never drawn empty: "you have no backups" on
+ * the strength of a failed read is the one answer that makes a client panic or give up.
+ *
+ * @param array<string,mixed>  $params WHMCS module parameters.
+ * @param array<string,string> $t      The client's strings.
+ * @return array{backups:array<int,array<string,mixed>>|null,ssl:array<string,mixed>|null}
+ */
+function zinn_clientPanelVars(array $params, string $site, array $t, ?Client $client = null): array
+{
+    $out = ['backups' => null, 'ssl' => null];
+    $base = '/v1/sites/' . rawurlencode($site);
+    try {
+        $client = $client ?? Client::fromParams($params);
+    } catch (Throwable $e) {
+        return $out;
+    }
+    if (zinn_clientPanelOn($params, 'backups')) {
+        try {
+            $state = $client->get($base . '/backups', []);
+            $out['backups'] = array_map('zinn_clientBackupRow', (array) ($state['backups'] ?? []));
+        } catch (Throwable $e) {
+            $out['backups'] = null;
+        }
+    }
+    if (zinn_clientPanelOn($params, 'ssl')) {
+        try {
+            $cert = $client->get($base . '/certificate', []);
+            $state = (string) ($cert['state'] ?? '');
+            $out['ssl'] = [
+                'state' => $state,
+                'stateLabel' => $t['ssl.state.' . $state] ?? $state,
+                'covered' => !empty($cert['covered']),
+                'notAfter' => substr((string) ($cert['not_after'] ?? ''), 0, 10),
+                // A re-issue already running is not offered again.
+                'canReissue' => $state !== 'pending',
+            ];
+        } catch (Throwable $e) {
+            $out['ssl'] = null;
+        }
+    }
+    return $out;
+}
+
+/**
+ * P7-221: one backup as the client-area row shows it.
+ *
+ * @param mixed $row One `SiteBackup`.
+ * @return array<string,mixed>
+ */
+function zinn_clientBackupRow($row): array
+{
+    $row = (array) $row;
+    $bytes = (int) ($row['size_bytes'] ?? 0);
+    return [
+        'id' => (string) ($row['id'] ?? ''),
+        'takenAt' => substr(str_replace('T', ' ', (string) ($row['created_at'] ?? '')), 0, 16),
+        'size' => $bytes >= 1048576 ? round($bytes / 1048576, 1) . ' MB' : max(1, (int) round($bytes / 1024)) . ' KB',
+        'restorable' => !empty($row['restorable']),
+    ];
+}
+
+/**
+ * P7-221: a backup id the client posted, accepted only when the site's own list carries it
+ * and it can be restored. A forged or stale id never reaches the platform.
+ *
+ * @param array<string,mixed> $post The posted form.
+ */
+function zinn_clientPostedBackup(Client $client, string $site, array $post): string
+{
+    $wanted = trim((string) ($post['zinn_backup'] ?? ''));
+    $state = $client->get('/v1/sites/' . rawurlencode($site) . '/backups', []);
+    foreach ((array) ($state['backups'] ?? []) as $row) {
+        $row = (array) $row;
+        if ($wanted !== '' && (string) ($row['id'] ?? '') === $wanted && !empty($row['restorable'])) {
+            return $wanted;
+        }
+    }
+    throw new RuntimeException('backup ' . $wanted . ' is not a restorable backup of site ' . $site);
+}
+
+/**
+ * P7-221: the client-area "Restore" form. Puts the site back to one of its own backups.
+ *
+ * ⛔ Destructive, so it runs only with the posted "I understand" tick, only on a product whose
+ * "Client area panels" shows backups, and only for a backup in this site's own list. The
+ * idempotency key names the site, the backup and the hour, so a double click restores once.
+ *
+ * @param array<string,mixed>      $params WHMCS module parameters.
+ * @param array<string,mixed>|null $post   The posted form (tests), else `$_POST`.
+ * @return string 'success' or a plain sentence in the client's language.
+ */
+function zinn_clientRestoreBackup(array $params, ?Client $client = null, ?array $post = null): string
+{
+    $t = \Zinn\WHMCS\ClientAreaLang::strings(\Zinn\WHMCS\ClientAreaLang::language($params));
+    if (!zinn_clientPanelOn($params, 'backups')) {
+        return $t['panelOff'];
+    }
+    $post = $post ?? $_POST;
+    if ((string) ($post['zinn_confirm'] ?? '') !== '1') {
+        return $t['restoreConfirmNeeded'];
+    }
+    try {
+        $site = zinn_requireSiteId($params);
+        $client = $client ?? Client::fromParams($params);
+        $backup = zinn_clientPostedBackup($client, $site, $post);
+        $client->post(
+            '/v1/sites/' . rawurlencode($site) . '/backups/restore',
+            ['backup_id' => $backup],
+            'whmcs-restore-' . $site . '-' . $backup . '-' . gmdate('YmdH')
+        );
+        return 'success';
+    } catch (Throwable $e) {
+        return \Zinn\WHMCS\ClientAreaLang::clientError($params, 'RestoreBackup', $e->getMessage());
+    }
+}
+
+/**
+ * P7-221: the client-area "Download" button. Mints the short-lived link on the click (never
+ * rendered into the page beforehand, for the reason `_ServiceSingleSignOn` gives) and shows
+ * it on a page of its own. An incremental backup's full archive is assembled first; the
+ * client is told to try again in a minute instead of being shown an error.
+ *
+ * @param array<string,mixed>      $params WHMCS module parameters.
+ * @param array<string,mixed>|null $post   The posted form (tests), else `$_POST`.
+ * @return string|array<string,mixed> A sentence on refusal, else the download page.
+ */
+function zinn_clientDownloadBackup(array $params, ?Client $client = null, ?array $post = null)
+{
+    $t = \Zinn\WHMCS\ClientAreaLang::strings(\Zinn\WHMCS\ClientAreaLang::language($params));
+    if (!zinn_clientPanelOn($params, 'backups')) {
+        return $t['panelOff'];
+    }
+    $post = $post ?? $_POST;
+    try {
+        $site = zinn_requireSiteId($params);
+        $client = $client ?? Client::fromParams($params);
+        $backup = zinn_clientPostedBackup($client, $site, $post);
+        $grant = $client->post(
+            '/v1/sites/' . rawurlencode($site) . '/backups/' . rawurlencode($backup) . '/download',
+            []
+        );
+    } catch (Throwable $e) {
+        return \Zinn\WHMCS\ClientAreaLang::clientError($params, 'DownloadBackup', $e->getMessage());
+    }
+    $url = (string) ($grant['url'] ?? '');
+    if (strpos($url, 'https://') !== 0) {
+        return $t['downloadPreparing'];
+    }
+    return [
+        'templatefile' => 'download',
+        'vars' => ['t' => $t, 'url' => $url, 'serviceId' => (int) ($params['serviceid'] ?? 0)],
+    ];
+}
+
+/**
+ * P7-221: the client-area "Re-issue certificate" button: the same re-issue the platform's own
+ * panel starts (find or issue a certificate covering the site, then install it; nothing is
+ * revoked). Only on a product whose "Client area panels" shows ssl.
+ *
+ * @param array<string,mixed> $params WHMCS module parameters.
+ * @return string 'success' or a plain sentence in the client's language.
+ */
+function zinn_clientReissueCertificate(array $params, ?Client $client = null): string
+{
+    $t = \Zinn\WHMCS\ClientAreaLang::strings(\Zinn\WHMCS\ClientAreaLang::language($params));
+    if (!zinn_clientPanelOn($params, 'ssl')) {
+        return $t['panelOff'];
+    }
+    try {
+        $site = zinn_requireSiteId($params);
+        $client = $client ?? Client::fromParams($params);
+        $client->post('/v1/sites/' . rawurlencode($site) . '/certificate/reissue', [], 'whmcs-reissue-' . $site . '-' . gmdate('YmdH'));
+        return 'success';
+    } catch (Throwable $e) {
+        return \Zinn\WHMCS\ClientAreaLang::clientError($params, 'ReissueCertificate', $e->getMessage());
+    }
 }
 
 /**

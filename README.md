@@ -39,6 +39,7 @@ A provisioning module so a WHMCS shop can sell Zinn® hosting without leaving WH
    | **Free domain on annual orders** | no       | Tick to give the client their first domain free when they order this product **annually** (P7-233). Saving the product sets WHMCS's own Free Domain settings to match (`once`, `annually`): the first year is free, the renewal is charged. The name is registered through the Zinn Domains registrar module from your credit at your wholesale domain price. Untick it and the domain is sold normally; a Free Domain you set up by hand before this option existed is left alone. |
    | **Region**                       | no       | The region a new site is placed in; empty means any region. The list shows only the regions that can take a site now. A configurable option named **Region** lets your client choose at order (write each choice as `code\|Name`, for example `nbg1\|Nuremberg`). Footprint-Free has no region choice, so it is ignored there; a region with no room is refused at order, naming the regions that can take the site.                                                                |
    | **Clients may move region**      | no       | Tick to let your client move their own site to another region from their client area. The first move of a site each 12 months is free; after that each move adds the region-move fee at your wholesale price to your Zinn statement. Your client is never charged. The **Move to** picker on the admin service tab works either way.                                                                                                                                                |
+   | **Client area panels**           | no       | Which panels your client sees: `backups` (list, restore, download) and `ssl` (the certificate and a re-issue). Empty shows both; `none` hides both. A panel left out is not drawn and its action is refused.                                                                                                                                                                                                                                                                        |
 
    **Moving a site to another region (P7-230).** The admin service tab shows the site's region
    and a **Move to** picker listing only the regions that can take the site now. Beside it,
@@ -132,8 +133,8 @@ permissions this module needs. They are the module's own list in
 | `reseller.view`         | List your services, read usage, read a package before changing it.               |
 | `reseller.provision`    | Suspend, release, sign a client in, **set their plan and change their package**. |
 | `sites.cache.purge`     | The Purge Cache buttons.                                                         |
-| `hosting.backup.manage` | The Take Backup buttons.                                                         |
-| `sites.panel_access`    | Read the WordPress users and set the administrator's password.                   |
+| `hosting.backup.manage` | Take Backup; the client's Restore and Download (P7-221).                         |
+| `sites.panel_access`    | WordPress users and password; the client's Re-issue certificate.                 |
 | `hosting.php.manage`    | Switch PHP version on an upgrade or downgrade.                                   |
 
 > ⛔⛔ **This table is a claim about the key, it has been wrong three times, and it is now the
@@ -185,10 +186,20 @@ WHMCS internals, and nothing to reapply after a WHMCS upgrade.
 | **Log in to hosting panel**                       | A one-time, single-use link, minted when it is clicked and never rendered into a page.                                                                                    |
 | **Admin: Sync Usage / Purge Cache / Take Backup** | On the service's admin page.                                                                                                                                              |
 | **Client area: Purge Cache / Take Backup**        | Safe for a client to do to their own site; neither can change what they are entitled to or billed.                                                                        |
+| **Client area: Backups and SSL panels**           | Backups with Restore (needs an "I understand" tick) and Download; the certificate with Re-issue. Per product (P7-221).                                                    |
 | **Service tab**                                   | Status, plan, disk, bandwidth, the **CDN** (on, or off and why), and **who** placed a suspension — a hold Zinn® placed is not releasable from WHMCS, and the tab says so. |
 | **Usage sync**                                    | A daily job writes disk and bandwidth back into WHMCS so overage billing works.                                                                                           |
 | **Metrics**                                       | WHMCS graphs disk, bandwidth, the client's sites, mailboxes on the domain and CDN traffic this month. A reading we do not have is left out, never sent as 0.              |
 | **Import**                                        | `ListAccounts` pages to exhaustion, so an import cannot silently stop at the first page.                                                                                  |
+
+**The client area's Backups and SSL panels (P7-221).** Your client sees their site's backups
+(when each was taken and its size) and can **Download** one (the link is made when they click
+and works for a short time) or **Restore** one, which replaces the site and so runs only with
+the "I understand" tick ticked. Only a backup in that site's own list can be restored or
+downloaded; any other id is refused before it reaches us, and a double click restores once.
+The **SSL certificate** panel shows the certificate's state and expiry date and a **Re-issue
+certificate** button (not offered while one is already being issued). Choose the panels per
+product with **Client area panels**; a panel we could not read is hidden, never shown empty.
 
 **Site status in WHMCS (P7-232).** Every status the platform can report has a fixed meaning
 here, and an unknown one is never shown as Active. On **Import** a site that is being set up

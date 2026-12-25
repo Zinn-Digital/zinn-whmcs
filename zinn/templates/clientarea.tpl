@@ -70,5 +70,56 @@
 				<button type="submit" class="btn btn-default">{$t.regionMoveButton|escape}</button>
 			</form>
 		{/if}
+		{if $ssl}
+			{* P7-221: the certificate, shown when the product's "Client area panels" has ssl.
+			   Hidden (not "no certificate") when it could not be read. *}
+			<h4>{$t.sslTitle|escape}</h4>
+			<p>
+				{$ssl.stateLabel|escape}{if $ssl.notAfter} &mdash; {$t.sslValidUntil|escape} {$ssl.notAfter|escape}{/if}
+			</p>
+			{if $ssl.canReissue}
+				<form method="post" action="clientarea.php?action=productdetails&amp;id={$serviceId|escape}">
+					<input type="hidden" name="token" value="{$token|escape}" />
+					<input type="hidden" name="modop" value="custom" />
+					<input type="hidden" name="a" value="clientReissueCertificate" />
+					<button type="submit" class="btn btn-default">{$t.sslReissue|escape}</button>
+				</form>
+			{/if}
+		{/if}
+		{if is_array($backups)}
+			{* P7-221: the site's backups, shown when the product's "Client area panels" has
+			   backups. Restore replaces the site, so it needs the tick; the module refuses
+			   without it and refuses any id not in this list. *}
+			<h4>{$t.backupsTitle|escape}</h4>
+			{if $backups}
+				<table class="table">
+					<thead>
+						<tr><th>{$t.backupTaken|escape}</th><th>{$t.backupSize|escape}</th><th></th></tr>
+					</thead>
+					<tbody>
+						{foreach $backups as $b}
+							<tr>
+								<td>{$b.takenAt|escape}</td>
+								<td>{$b.size|escape}</td>
+								<td>
+									{if $b.restorable}
+										<form method="post" action="clientarea.php?action=productdetails&amp;id={$serviceId|escape}">
+											<input type="hidden" name="token" value="{$token|escape}" />
+											<input type="hidden" name="modop" value="custom" />
+											<input type="hidden" name="zinn_backup" value="{$b.id|escape}" />
+											<button type="submit" name="a" value="clientDownloadBackup" class="btn btn-default btn-sm">{$t.backupDownload|escape}</button>
+											<label><input type="checkbox" name="zinn_confirm" value="1" /> {$t.restoreConfirm|escape}</label>
+											<button type="submit" name="a" value="clientRestoreBackup" class="btn btn-warning btn-sm">{$t.backupRestore|escape}</button>
+										</form>
+									{/if}
+								</td>
+							</tr>
+						{/foreach}
+					</tbody>
+				</table>
+			{else}
+				<p>{$t.backupsNone|escape}</p>
+			{/if}
+		{/if}
 	{/if}
 </div>
