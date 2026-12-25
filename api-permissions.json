@@ -165,6 +165,31 @@
       "method": "GET",
       "path": "/v1/catalog/app/regions",
       "needs": []
+    },
+    {
+      "method": "GET",
+      "path": "/v1/sites/{}/backups",
+      "needs": ["sites.view"]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/sites/{}/backups/restore",
+      "needs": ["hosting.backup.manage"]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/sites/{}/backups/{}/download",
+      "needs": []
+    },
+    {
+      "method": "GET",
+      "path": "/v1/sites/{}/certificate",
+      "needs": ["sites.view"]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/sites/{}/certificate/reissue",
+      "needs": ["sites.panel_access", "sites.view"]
     }
   ]
 }
