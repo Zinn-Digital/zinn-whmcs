@@ -6,8 +6,13 @@ own version in `MODULE_VERSION`, stamped from that tag at build time, and the co
 
 Newest first. Dates are UTC.
 
+## 2026-12-25
+
+- Open my control panel now signs your client straight in the first time, even before you have invited them: the module sends the billing client's email and the platform creates their account (owner of that client account only) on that first sign-on, with no email sent. Later sign-ons reuse it. An address that already belongs to another account is refused: invite that person from the dashboard instead.
+
 ## 2026-12-24
 
+- The client's **Log in to hosting panel** button (WHMCS 8 and later) is in the client's language and no longer reads "Log in to Zinn": your clients never see our name. The "no WordPress administrator" password message is translated and unbranded too, and the Arabic restore tick reads correctly.
 - Client area Backups and SSL panels: your client sees their site's backups and can **Download** one or **Restore** one (with an "I understand" tick), and sees the SSL certificate's state and expiry with a **Re-issue certificate** button. A **Client area panels** product setting chooses which panels each product shows (empty = all, `none` = none). In all 58 languages.
 - Move a site to another region: the admin service tab shows the site's region and a **Move to** picker, and says before you act whether the move is free or what it adds to your Zinn statement at your wholesale price. A **Clients may move region** product setting lets your client move their own site from the client area (they are never charged). Footprint-Free and single-region plans show the plain reason.
 - Region product setting (and a "Region" configurable option for your client): the region a new site is placed in, from the regions that can take a site now; empty means any region. Footprint-Free has no region choice.

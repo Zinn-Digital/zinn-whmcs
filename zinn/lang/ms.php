@@ -18,6 +18,8 @@ return [
     'notProvisioned' => 'Belum disediakan',
     'purgeCache' => 'Kosongkan Cache',
     'takeBackup' => 'Cipta sandaran',
+    'panelLogin' => 'Log masuk ke panel pengehosan',
+    'noAdminPassword' => 'Perkhidmatan ini tidak mempunyai akaun pentadbir WordPress, jadi tiada kata laluan untuk ditukar. Sebaliknya, log masuk menggunakan butang log masuk panel pengehosan pada halaman ini.',
     'status.pending' => 'Belum selesai',
     'status.provisioning' => 'Sedang disediakan',
     'status.active' => 'Aktif',

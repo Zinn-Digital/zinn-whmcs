@@ -18,6 +18,8 @@ return [
     'notProvisioned' => 'Weli lama habayn',
     'purgeCache' => 'Farruuxi khashe',
     'takeBackup' => 'Samee kaydinta xogta',
+    'panelLogin' => 'Gal qaybta martigelinta',
+    'noAdminPassword' => 'Adeeggan ma laha koonto maamule WordPress, markaa ma jiro furaha sirta ah oo la beddelo. Taa beddelkeeda ku gal badhanka gelitaanka guddiga martigelinta ee boggan.',
     'status.pending' => 'Sugaya',
     'status.provisioning' => 'Waa la habeynayaa',
     'status.active' => 'Shaqeynaya',

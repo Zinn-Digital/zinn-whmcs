@@ -18,6 +18,8 @@ return [
     'notProvisioned' => 'Ende e pakonfiguruar',
     'purgeCache' => 'Pastro kashénë',
     'takeBackup' => 'Krijo kopje rezervë',
+    'panelLogin' => 'Hyni në panelin e pritjes',
+    'noAdminPassword' => 'Ky shërbim nuk ka një llogari administratori të WordPress, prandaj nuk ka fjalëkalim për të ndryshuar. Në vend të kësaj, identifikohuni me butonin e hyrjes në panelin e pritjes në këtë faqe.',
     'status.pending' => 'Në pritje',
     'status.provisioning' => 'Po konfigurohet',
     'status.active' => 'Aktiv',

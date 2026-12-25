@@ -18,6 +18,8 @@ return [
     'notProvisioned' => 'Hələ quraşdırılmayıb',
     'purgeCache' => 'Keşi təmizləyin',
     'takeBackup' => 'Ehtiyat nüsxəsi çıxarın',
+    'panelLogin' => 'Hostinq panelinə daxil olun',
+    'noAdminPassword' => 'Bu xidmətdə WordPress inzibatçı hesabı yoxdur, ona görə də dəyişdiriləcək şifrə mövcud deyil. Bunun əvəzinə bu səhifədəki hostinq paneli daxilolma düyməsi ilə daxil olun.',
     'status.pending' => 'Gözləmədə',
     'status.provisioning' => 'Quraşdırılır',
     'status.active' => 'Aktiv',

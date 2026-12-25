@@ -18,6 +18,8 @@ return [
     'notProvisioned' => 'Nog niet ingesteld',
     'purgeCache' => 'Cache legen',
     'takeBackup' => 'Back-up maken',
+    'panelLogin' => 'Inloggen op hostingpaneel',
+    'noAdminPassword' => 'Deze dienst heeft geen WordPress-beheerdersaccount, dus er is geen wachtwoord om te wijzigen. Meld u in plaats daarvan aan met de inlogknop van het hostingpaneel op deze pagina.',
     'status.pending' => 'In behandeling',
     'status.provisioning' => 'Wordt geconfigureerd',
     'status.active' => 'Actief',

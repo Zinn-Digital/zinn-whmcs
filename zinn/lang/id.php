@@ -18,6 +18,8 @@ return [
     'notProvisioned' => 'Belum disiapkan',
     'purgeCache' => 'Bersihkan Cache',
     'takeBackup' => 'Buat cadangan',
+    'panelLogin' => 'Masuk ke panel hosting',
+    'noAdminPassword' => 'Layanan ini tidak memiliki akun administrator WordPress, jadi tidak ada kata sandi yang perlu diubah. Sebagai gantinya, masuk dengan tombol masuk panel hosting di halaman ini.',
     'status.pending' => 'Tertunda',
     'status.provisioning' => 'Sedang disiapkan',
     'status.active' => 'Aktif',

@@ -18,6 +18,8 @@ return [
     'notProvisioned' => 'Još nije postavljeno',
     'purgeCache' => 'Očisti predmemoriju',
     'takeBackup' => 'Stvori sigurnosnu kopiju',
+    'panelLogin' => 'Prijavite se na hosting ploču',
+    'noAdminPassword' => 'Ova usluga nema administratorski račun za WordPress, stoga nema lozinke za promjenu. Umjesto toga prijavite se gumbom za prijavu na hosting ploču na ovoj stranici.',
     'status.pending' => 'Na čekanju',
     'status.provisioning' => 'Postavlja se',
     'status.active' => 'Aktivno',

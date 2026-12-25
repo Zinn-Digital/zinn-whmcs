@@ -18,6 +18,8 @@ return [
     'notProvisioned' => '尚未设置',
     'purgeCache' => '清除缓存',
     'takeBackup' => '创建备份',
+    'panelLogin' => '登录网站托管面板',
+    'noAdminPassword' => '此服务没有 WordPress 管理员账户，因此无需更改密码。请改为使用此页面上的网站托管控制面板登录按钮进行登录。',
     'status.pending' => '待处理',
     'status.provisioning' => '正在设置',
     'status.active' => '有效',

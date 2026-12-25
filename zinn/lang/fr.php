@@ -18,6 +18,8 @@ return [
     'notProvisioned' => 'Pas encore configuré',
     'purgeCache' => 'Purger le cache',
     'takeBackup' => 'Créer une sauvegarde',
+    'panelLogin' => 'Connexion au panneau d’hébergement',
+    'noAdminPassword' => 'Ce service n’a pas de compte administrateur WordPress, il n’y a donc pas de mot de passe à modifier. Connectez-vous plutôt à l’aide du bouton de connexion au panneau d’hébergement sur cette page.',
     'status.pending' => 'En attente',
     'status.provisioning' => 'En cours de configuration',
     'status.active' => 'Actif',

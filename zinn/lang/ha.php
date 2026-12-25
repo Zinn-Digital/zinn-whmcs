@@ -18,6 +18,8 @@ return [
     'notProvisioned' => 'Ba a saita ba tukuna',
     'purgeCache' => 'Share cache',
     'takeBackup' => 'Yi ajiyar ajiya',
+    'panelLogin' => 'Shiga cikin rukunin hosting',
+    'noAdminPassword' => 'Wannan sabis ba shi da asusun mai kula da WordPress, don haka babu kalmar sirri da za a canza. Maimakon haka, shiga tare da maɓallin shiga rukunin hosting a kan wannan shafi.',
     'status.pending' => 'Ana jira',
     'status.provisioning' => 'Ana saitawa',
     'status.active' => 'Mai aiki',

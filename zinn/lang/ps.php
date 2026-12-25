@@ -18,6 +18,8 @@ return [
     'notProvisioned' => 'تراوسه نه دی تنظیم شوی',
     'purgeCache' => 'کیش پاک کړئ',
     'takeBackup' => 'بیک اپ واخلئ',
+    'panelLogin' => 'د کوربه توب پینل ته ننوځئ',
+    'noAdminPassword' => 'دا خدمت د WordPress اډمین حساب نلري، نو د بدلولو لپاره هیڅ پټنوم شتون نلري. پرځای یې پدې پاڼه کې د کوربه توب پینل د ننوتلو تڼۍ سره ننوځئ.',
     'status.pending' => 'په تمه',
     'status.provisioning' => 'د چمتو کېدو په حال کې',
     'status.active' => 'فعال',

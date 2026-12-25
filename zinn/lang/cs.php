@@ -18,6 +18,8 @@ return [
     'notProvisioned' => 'Zatím nenastaveno',
     'purgeCache' => 'Vyprázdnit mezipaměť',
     'takeBackup' => 'Vytvořit zálohu',
+    'panelLogin' => 'Přihlaste se do hostingového panelu',
+    'noAdminPassword' => 'Tato služba nemá administrátorský účet WordPress, takže zde není žádné heslo ke změně. Přihlaste se místo toho pomocí tlačítka pro přihlášení do hostingového panelu na této stránce.',
     'status.pending' => 'Čeká na vyřízení',
     'status.provisioning' => 'Nastavuje se',
     'status.active' => 'Aktivní',

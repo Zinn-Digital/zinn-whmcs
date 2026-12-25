@@ -18,6 +18,8 @@ return [
     'notProvisioned' => '未設定',
     'purgeCache' => 'キャッシュをパージ',
     'takeBackup' => 'バックアップを作成',
+    'panelLogin' => 'ホスティングパネルにログイン',
+    'noAdminPassword' => 'このサービスには WordPress 管理者アカウントがないため、変更するパスワードはありません。代わりに、このページのホスティングパネルログインボタンからサインインしてください。',
     'status.pending' => '保留中',
     'status.provisioning' => '設定中',
     'status.active' => '有効',

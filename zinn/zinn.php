@@ -737,15 +737,16 @@ function zinn_clientCdnLabel(array $params, string $site, array $t, ?Client $cli
  * view and leave it in every cache and log between us and the browser.
  *
  * @param array<string,mixed> $params WHMCS module parameters.
+ * @param Client|null         $client Injected in tests; built from $params otherwise.
  * @return array<string,mixed>
  */
-function zinn_ServiceSingleSignOn(array $params): array
+function zinn_ServiceSingleSignOn(array $params, ?Client $client = null): array
 {
     try {
         $site = zinn_requireSiteId($params);
-        $response = Client::fromParams($params)->post(
+        $response = ($client ?? Client::fromParams($params))->post(
             '/v1/reseller/services/' . rawurlencode($site) . '/sso',
-            []
+            zinn_ssoClientBody($params)
         );
         if (empty($response['url'])) {
             return ['success' => false, 'errorMsg' => 'No sign-in link was returned.'];
@@ -754,6 +755,28 @@ function zinn_ServiceSingleSignOn(array $params): array
     } catch (Throwable $e) {
         return ['success' => false, 'errorMsg' => \Zinn\WHMCS\ClientAreaLang::clientError($params, 'SingleSignOn', $e->getMessage())];
     }
+}
+
+/**
+ * The billing client's own details for a sign-on (just-in-time sign-in, PLAN-P7B r108).
+ *
+ * The platform creates the client's account from this email the first time they open their
+ * panel, when nobody is in the client account yet; it sends no email. Reused afterwards.
+ *
+ * @param array<string,mixed> $params WHMCS module parameters.
+ * @return array<string,string>
+ */
+function zinn_ssoClientBody(array $params): array
+{
+    $email = trim((string) ($params['clientsdetails']['email'] ?? ''));
+    if ($email === '') {
+        return [];
+    }
+    $name = trim(
+        ((string) ($params['clientsdetails']['firstname'] ?? '')) . ' '
+        . ((string) ($params['clientsdetails']['lastname'] ?? ''))
+    );
+    return ['client_email' => $email, 'client_name' => $name];
 }
 
 /**
@@ -1222,9 +1245,7 @@ function zinn_ChangePassword(array $params): string
             }
         }
         if ($administrator === null) {
-            return 'This service has no WordPress administrator account, so there is no '
-                . 'password to change. Zinn hosting is signed into with the "Log in to '
-                . 'hosting panel" button rather than a service password.';
+            return \Zinn\WHMCS\ClientAreaLang::strings(\Zinn\WHMCS\ClientAreaLang::language($params))['noAdminPassword'];
         }
         $client->put(
             $base . '/wordpress/users/' . rawurlencode((string) $administrator['id']) . '/password',
@@ -2101,7 +2122,7 @@ function zinn_AdminServicesTabFieldsSave(array $params, ?Client $client = null, 
 }
 
 /**
- * WHMCS 8 custom actions: the "Log in to Zinn" button on the client's service page.
+ * WHMCS 8 custom actions: the "Log in to hosting panel" button on the client's service page.
  *
  * Older WHMCS versions never call this; the class check keeps the file loadable there.
  *
@@ -2115,10 +2136,13 @@ function zinn_CustomActions(array $params)
     if (!class_exists($collection) || !class_exists($action)) {
         return [];
     }
+    // The label is in the client's language and never our name: a reseller's client must not
+    // see "Zinn" on their service page (white-label; README: "neutral, unbranded").
+    $t = \Zinn\WHMCS\ClientAreaLang::strings(\Zinn\WHMCS\ClientAreaLang::language($params));
     $actions = new $collection();
     $actions->add($action::factory(
         'zinn_sso',
-        'Log in to Zinn',
+        $t['panelLogin'],
         'zinn_ServiceSingleSignOn',
         [$params],
         [],

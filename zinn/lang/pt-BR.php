@@ -18,6 +18,8 @@ return [
     'notProvisioned' => 'Ainda não configurado',
     'purgeCache' => 'Limpar cache',
     'takeBackup' => 'Fazer backup',
+    'panelLogin' => 'Entrar no painel de hospedagem',
+    'noAdminPassword' => 'Este serviço não possui uma conta de administrador do WordPress, portanto não há senha para alterar. Em vez disso, faça login com o botão de login do painel de hospedagem nesta página.',
     'status.pending' => 'Pendente',
     'status.provisioning' => 'Sendo configurado',
     'status.active' => 'Ativo',

@@ -18,6 +18,8 @@ return [
     'notProvisioned' => 'Inte konfigurerad ännu',
     'purgeCache' => 'Rensa cache',
     'takeBackup' => 'Skapa säkerhetskopia',
+    'panelLogin' => 'Logga in på webbhotellspanelen',
+    'noAdminPassword' => 'Den här tjänsten har inget WordPress-administratörskonto, så det finns inget lösenord att ändra. Logga istället in med inloggningsknappen för webbhotellspanelen på den här sidan.',
     'status.pending' => 'Väntar',
     'status.provisioning' => 'Konfigureras',
     'status.active' => 'Aktiv',

@@ -18,6 +18,8 @@ return [
     'notProvisioned' => 'Noch nicht eingerichtet',
     'purgeCache' => 'Cache leeren',
     'takeBackup' => 'Backup erstellen',
+    'panelLogin' => 'Im Hosting-Panel anmelden',
+    'noAdminPassword' => 'Dieser Dienst verfügt über kein WordPress-Administratorkonto, daher gibt es kein Passwort zu ändern. Melden Sie sich stattdessen über die Anmeldeschaltfläche für das Hosting-Panel auf dieser Seite an.',
     'status.pending' => 'Ausstehend',
     'status.provisioning' => 'Wird eingerichtet',
     'status.active' => 'Aktiv',

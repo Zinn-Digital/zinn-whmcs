@@ -18,6 +18,8 @@ return [
     'notProvisioned' => 'Még nincs beállítva',
     'purgeCache' => 'Gyorsítótár kiürítése',
     'takeBackup' => 'Biztonsági mentés készítése',
+    'panelLogin' => 'Bejelentkezés a tárhely vezérlőpultjára',
+    'noAdminPassword' => 'Ez a szolgáltatás nem rendelkezik WordPress adminisztrátori fiókkal, így nincs megváltoztatható jelszó. Helyette jelentkezzen be az ezen az oldalon található tárhelypanel bejelentkezési gombbal.',
     'status.pending' => 'Függőben',
     'status.provisioning' => 'Beállítás alatt',
     'status.active' => 'Aktív',

@@ -18,6 +18,8 @@ return [
     'notProvisioned' => 'Jeszcze nieskonfigurowano',
     'purgeCache' => 'Wyczyść pamięć podręczną',
     'takeBackup' => 'Utwórz kopię zapasową',
+    'panelLogin' => 'Zaloguj się do panelu hostingu',
+    'noAdminPassword' => 'Ta usługa nie ma konta administratora WordPress, więc nie ma hasła do zmiany. Zamiast tego zaloguj się za pomocą przycisku logowania do panelu hostingu na tej stronie.',
     'status.pending' => 'Oczekujące',
     'status.provisioning' => 'Konfigurowanie',
     'status.active' => 'Aktywny',

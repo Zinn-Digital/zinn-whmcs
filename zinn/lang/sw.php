@@ -18,6 +18,8 @@ return [
     'notProvisioned' => 'Bado haijasanidiwa',
     'purgeCache' => 'Safisha akiba',
     'takeBackup' => 'Tengeneza nakala rudufu',
+    'panelLogin' => 'Ingia kwenye kidhibiti cha upangishaji',
+    'noAdminPassword' => 'Huduma hii haina akaunti ya msimamizi wa WordPress, kwa hivyo hakuna nenosiri la kubadilisha. Badala yake, ingia ukitumia kitufe cha kuingia cha paneli ya upangishaji kwenye ukurasa huu.',
     'status.pending' => 'Inasubiri',
     'status.provisioning' => 'Inasanidiwa',
     'status.active' => 'Inatumika',

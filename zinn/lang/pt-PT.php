@@ -18,6 +18,8 @@ return [
     'notProvisioned' => 'Ainda não configurado',
     'purgeCache' => 'Purgar cache',
     'takeBackup' => 'Criar cópia de segurança',
+    'panelLogin' => 'Iniciar sessão no painel de alojamento',
+    'noAdminPassword' => 'Este serviço não tem uma conta de administrador do WordPress, pelo que não há palavra-passe para alterar. Em alternativa, inicie sessão com o botão de início de sessão do painel de alojamento nesta página.',
     'status.pending' => 'Pendente',
     'status.provisioning' => 'A configurar',
     'status.active' => 'Ativo',

@@ -18,6 +18,8 @@ return [
     'notProvisioned' => 'Chưa được thiết lập',
     'purgeCache' => 'Xóa bộ nhớ đệm',
     'takeBackup' => 'Sao lưu',
+    'panelLogin' => 'Đăng nhập vào bảng điều khiển lưu trữ web',
+    'noAdminPassword' => 'Dịch vụ này không có tài khoản quản trị viên WordPress, do đó không có mật khẩu nào để thay đổi. Thay vào đó, hãy đăng nhập bằng nút đăng nhập bảng điều khiển lưu trữ web trên trang này.',
     'status.pending' => 'Đang chờ xử lý',
     'status.provisioning' => 'Đang được thiết lập',
     'status.active' => 'Đang hoạt động',

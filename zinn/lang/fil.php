@@ -18,6 +18,8 @@ return [
     'notProvisioned' => 'Hindi pa naka-set up',
     'purgeCache' => 'I-purge ang Cache',
     'takeBackup' => 'Kumuha ng backup',
+    'panelLogin' => 'Mag-log in sa panel ng hosting',
+    'noAdminPassword' => 'Ang serbisyong ito ay walang administrator account sa WordPress, kaya walang password na babaguhin. Sa halip, mag-sign in gamit ang button sa pag-login sa hosting panel sa pahinang ito.',
     'status.pending' => 'Nakabinbin',
     'status.provisioning' => 'Isinasaayos',
     'status.active' => 'Aktibo',

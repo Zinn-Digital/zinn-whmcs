@@ -18,6 +18,8 @@ return [
     'notProvisioned' => '아직 설정되지 않음',
     'purgeCache' => '캐시 삭제',
     'takeBackup' => '백업 생성',
+    'panelLogin' => '호스팅 패널에 로그인',
+    'noAdminPassword' => '이 서비스에는 WordPress 관리자 계정이 없으므로 변경할 비밀번호가 없습니다. 대신 이 페이지의 호스팅 패널 로그인 버튼을 사용하여 로그인하십시오.',
     'status.pending' => '대기 중',
     'status.provisioning' => '설정 중',
     'status.active' => '활성',

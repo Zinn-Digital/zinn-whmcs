@@ -18,6 +18,8 @@ return [
     'notProvisioned' => 'A kò tíì ṣètò rẹ̀',
     'purgeCache' => 'Nu kaṣi kuro',
     'takeBackup' => 'Ṣe afẹyinti',
+    'panelLogin' => 'Wọle si pánẹ́ẹ̀lì alejo',
+    'noAdminPassword' => 'Iṣẹ́ yí kò ní àkánsílẹ̀ olùṣàkóso WordPress, nítorí náà kò sí ọ̀rọ̀ aṣínà láti yípadà. Dípò bẹ́ẹ̀, wọlé pẹ̀lú bọ́tìnnì ìwọlé igbimọ alejo lórí oju-iwe yìí.',
     'status.pending' => 'Ni idaduro',
     'status.provisioning' => 'Nṣe àtòjọ',
     'status.active' => 'Ṣiṣẹ́',

@@ -73,7 +73,7 @@
 		{if $ssl}
 			{* P7-221: the certificate, shown when the product's "Client area panels" has ssl.
 			   Hidden (not "no certificate") when it could not be read. *}
-			<h4>{$t.sslTitle|escape}</h4>
+			<h4 class="mt-4">{$t.sslTitle|escape}</h4>
 			<p>
 				{$ssl.stateLabel|escape}{if $ssl.notAfter} &mdash; {$t.sslValidUntil|escape} {$ssl.notAfter|escape}{/if}
 			</p>
@@ -90,7 +90,7 @@
 			{* P7-221: the site's backups, shown when the product's "Client area panels" has
 			   backups. Restore replaces the site, so it needs the tick; the module refuses
 			   without it and refuses any id not in this list. *}
-			<h4>{$t.backupsTitle|escape}</h4>
+			<h4 class="mt-4">{$t.backupsTitle|escape}</h4>
 			{if $backups}
 				<table class="table">
 					<thead>

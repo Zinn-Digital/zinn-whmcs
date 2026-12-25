@@ -18,6 +18,8 @@ return [
     'notProvisioned' => 'እስካሁን አልተዋቀረም',
     'purgeCache' => 'መሸጎጫን አጽዳ',
     'takeBackup' => 'ምትኬ ይውሰዱ',
+    'panelLogin' => 'ወደ ሆስቲንግ ፓነል ይግቡ',
+    'noAdminPassword' => 'ይህ አገልግሎት ምንም የWordPress አስተዳዳሪ መለያ የለውም፣ ስለዚህ የሚቀየር የይለፍ ቃል የለም። በምትኩ በዚህ ገጽ ላይ ባለው የሆስቲንግ ፓነል መግቢያ አዝራር ይግቡ።',
     'status.pending' => 'በመጠባበቅ ላይ',
     'status.provisioning' => 'እየተዋቀረ ነው',
     'status.active' => 'ገባሪ',

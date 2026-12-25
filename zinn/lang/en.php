@@ -24,6 +24,8 @@ return [
     'notProvisioned' => 'Not set up yet',
     'purgeCache' => 'Purge Cache',
     'takeBackup' => 'Take Backup',
+    'panelLogin' => 'Log in to hosting panel',
+    'noAdminPassword' => 'This service has no WordPress administrator account, so there is no password to change. Sign in with the hosting panel login button on this page instead.',
     'status.pending' => 'Pending',
     'status.provisioning' => 'Being set up',
     'status.active' => 'Active',

@@ -18,6 +18,8 @@ return [
     'notProvisioned' => 'Henüz ayarlanmadı',
     'purgeCache' => 'Önbelleği Temizle',
     'takeBackup' => 'Yedekleme Al',
+    'panelLogin' => 'Barındırma paneline giriş yapın',
+    'noAdminPassword' => 'Bu hizmet bir WordPress yönetici hesabına sahip değildir, dolayısıyla değiştirilecek bir şifre yoktur. Bunun yerine bu sayfadaki barındırma paneli giriş düğmesiyle oturum açın.',
     'status.pending' => 'Beklemede',
     'status.provisioning' => 'Kuruluyor',
     'status.active' => 'Etkin',

@@ -18,6 +18,8 @@ return [
     'notProvisioned' => 'Hali sozlanmagan',
     'purgeCache' => 'Keshni tozalash',
     'takeBackup' => 'Zaxira nusxasi yaratish',
+    'panelLogin' => 'Xosting paneliga kirish',
+    'noAdminPassword' => 'Ushbu xizmatda WordPress maʼmuri hisobi yoʻq, shuning uchun oʻzgartirish uchun parol mavjud emas. Buning oʻrniga ushbu sahifadagi xosting paneli kirish tugmasi orqali kiring.',
     'status.pending' => 'Kutilmoqda',
     'status.provisioning' => 'Sozlanmoqda',
     'status.active' => 'Faol',

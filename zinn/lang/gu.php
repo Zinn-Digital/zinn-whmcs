@@ -18,6 +18,8 @@ return [
     'notProvisioned' => 'હજી સેટઅપ કર્યું નથી',
     'purgeCache' => 'કેશ સાફ કરો',
     'takeBackup' => 'બૅકઅપ લો',
+    'panelLogin' => 'હોસ્ટિંગ પેનલમાં લૉગ ઇન કરો',
+    'noAdminPassword' => 'આ સેવામાં કોઈ WordPress એડમિનિસ્ટ્રેટર ખાતું નથી, તેથી બદલવા માટે કોઈ પાસવર્ડ નથી. તેના બદલે આ પૃષ્ઠ પર હોસ્ટિંગ પેનલ લૉગિન બટન વડે સાઇન ઇન કરો.',
     'status.pending' => 'બાકી',
     'status.provisioning' => 'સેટ અપ થઈ રહ્યું છે',
     'status.active' => 'સક્રિય',

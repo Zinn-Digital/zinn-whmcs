@@ -18,6 +18,8 @@ return [
     'notProvisioned' => 'Ekki enn uppsett',
     'purgeCache' => 'Hreinsa skyndiminni',
     'takeBackup' => 'Taktu öryggisafrit',
+    'panelLogin' => 'Skráðu þig inn á hýsingarstjórnborðið',
+    'noAdminPassword' => 'Þessi þjónusta er ekki með stjórnandareikning fyrir WordPress, svo það er ekkert lykilorð til að breyta. Skráðu þig frekar inn með innskráningarhnappi hýsingarborðsins á þessari síðu.',
     'status.pending' => 'Í bið',
     'status.provisioning' => 'Í uppsetningu',
     'status.active' => 'Virkt',

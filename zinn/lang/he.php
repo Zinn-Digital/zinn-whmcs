@@ -18,6 +18,8 @@ return [
     'notProvisioned' => 'טרם הוגדר',
     'purgeCache' => 'ניקוי מטמון',
     'takeBackup' => 'יצירת גיבוי',
+    'panelLogin' => 'התחברות ללוח האחסון',
+    'noAdminPassword' => 'לשירות זה אין חשבון מנהל של WordPress, לכן אין סיסמה לשינוי. במקום זאת, היכנסו באמצעות כפתור ההתחברות של לוח האחסון בעמוד זה.',
     'status.pending' => 'ממתין',
     'status.provisioning' => 'בהגדרה',
     'status.active' => 'פעיל',

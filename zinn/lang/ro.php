@@ -18,6 +18,8 @@ return [
     'notProvisioned' => 'Neconfigurat încă',
     'purgeCache' => 'Goliți memoria cache',
     'takeBackup' => 'Creează copie de rezervă',
+    'panelLogin' => 'Autentificați-vă în panoul de găzduire',
+    'noAdminPassword' => 'Acest serviciu nu are un cont de administrator WordPress, deci nu există nicio parolă de schimbat. Conectați-vă în schimb cu butonul de conectare la panoul de găzduire de pe această pagină.',
     'status.pending' => 'În așteptare',
     'status.provisioning' => 'În curs de configurare',
     'status.active' => 'Activ',
