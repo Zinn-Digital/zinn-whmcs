@@ -63,7 +63,7 @@ function zinndomains_getConfigArray(): array
             'FriendlyName' => 'API key',
             'Type' => 'password',
             'Size' => '60',
-            'Description' => 'A reseller API key with sites.view and domains.dns.manage.',
+            'Description' => 'A reseller API key with sites.view, domains.dns.manage and domains.transfer_out.',
         ],
         'APIBase' => [
             'FriendlyName' => 'API address',

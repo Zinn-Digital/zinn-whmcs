@@ -19,7 +19,7 @@
     {
       "method": "POST",
       "path": "/v1/domains/{}/auth-code",
-      "needs": ["domains.dns.manage"]
+      "needs": ["domains.transfer_out"]
     },
     {
       "method": "POST",
